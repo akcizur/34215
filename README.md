@@ -1,33 +1,48 @@
 # 34215 — Third-Person RPG Prototype
 
-A native Godot 4.7+ third-person movement sandbox built on the original low-poly Prototype Kit. The configured main scene is `res://scenes/game.tscn`; the original kit showcase remains available as `res://demo.tscn`.
+A native Godot 4.7+ third-person movement sandbox built on the original low-poly Prototype Kit. This build is intentionally **silent**: it contains no audio players, sound assets, audio manager or audio settings.
 
-## Run
+## Start
 
-Open the project in Godot 4.7 or newer and press **F5**.
+Open the project in Godot 4.7+ and press **F5**. The project now launches into the main menu.
 
-## Controls
+## Main menu
+
+- **Start Game** — loads the playable movement sandbox.
+- **Settings** — selects camera preset, mouse sensitivity, vertical inversion, debug HUD and fullscreen mode.
+- **Controls** — displays keyboard, mouse and gamepad mappings.
+- **Quit** — exits the application.
+
+Settings are stored locally in `user://34215_settings.cfg`.
+
+## In-game
+
+Press **Esc** to pause or resume. The pause menu provides Resume, Settings and Main Menu. Press **F3** to toggle the performance HUD.
+
+### Controls
 
 | Action | Keyboard / mouse | Gamepad |
 | --- | --- | --- |
-| Move | W / A / S / D or arrow keys | Left stick |
-| Run | Shift | L1 / R1 or push the left stick past 78% |
+| Move | W / A / S / D or arrow keys | Left stick / D-pad |
+| Walk | Default movement | Partial stick |
+| Run | Shift | L1 / R1 / RT or left-stick tilt over 78% |
 | Jump | Space | A / Cross |
 | Kick | F | X / Square |
 | Fall down | K | B / Circle |
 | Get up | G | Y / Triangle |
 | Camera | Captured mouse | Right stick |
 | Zoom | Mouse wheel | — |
-| Release / capture mouse | Esc / left click | — |
+| Pause / resume | Esc | — |
+| Performance HUD | F3 | — |
 | Reset player | R | — |
 
-The game captures the mouse on start. Press Esc to release it; click the game window to capture it again.
+The game captures the mouse after starting a session. Esc opens the pause menu and releases the cursor. Resume recaptures it.
 
 ## Character controller
 
-`scripts/player_controller.gd` is a native `CharacterBody3D` controller. Movement runs in `_physics_process()` and ends in Godot's `move_and_slide()`, which handles grounded collision response, slopes and wall sliding.
+`scripts/player_controller.gd` is a native `CharacterBody3D` controller. Movement runs in `_physics_process()` and ends in Godot's `move_and_slide()`, which handles collision response, floor following and wall sliding.
 
-### Reference defaults (from the attached Third Person Gameplay Playtest spec)
+### Reference movement values
 
 | Parameter | Default |
 | --- | ---: |
@@ -35,56 +50,37 @@ The game captures the mouse on start. Press Esc to release it; click the game wi
 | Run speed | 5.0 m/s |
 | Jump velocity | 4.5 m/s |
 | Gravity | 9.8 m/s² |
+| Ground acceleration | 18 |
+| Ground deceleration | 22 |
+| Air control | 0.45 |
+| Slope limit | 48° |
+| Floor snap | 0.35 m |
+| Coyote time | 0.12 s |
+| Jump buffer | 0.16 s |
 | Visual turn smoothing | 10 |
-| Idle threshold | 0.15 m/s |
-| Run state threshold | 3.5 m/s |
-| Mouse sensitivity | 0.0022 |
-| Camera mount height | 1.377 m |
-| Camera shoulder offset | X 0.358 / Y 0.482 m |
-| Camera spring length | 1.236 m |
-| Camera FOV | 70° / 78° sprint |
 
 ### Camera presets
 
-The Inspector exposes four camera layouts from the reference specification:
-
-| Preset | Mount height | Shoulder offset | Arm length |
+| Preset | Mount height | Offset X/Y | Arm length |
 | --- | ---: | ---: | ---: |
-| Shoulder | 1.377 m | (0.358, 0.482) | 1.236 m |
-| Close combat | 1.44 m | (0.46, 0.24) | 0.95 m |
-| Wide chase | 1.5 m | (0, 0.65) | 2.35 m |
-| Isometric | 1.75 m | (0, 2.1) | 3.3 m |
+| Shoulder | 1.377 m | 0.358 / 0.482 | 1.236 m |
+| Close combat | 1.44 m | 0.46 / 0.24 | 0.95 m |
+| Wide chase | 1.5 m | 0 / 0.65 | 2.35 m |
+| Isometric | 1.75 m | 0 / 2.1 | 3.3 m |
 
-Set **Use Custom Camera Settings** to keep manually entered mount, offset and arm values instead of applying the selected preset.
-
-### Included systems
-
-- Camera-relative movement, acceleration, deceleration and air control.
-- Grounded movement with slope limit, floor snapping and constant ground speed.
-- Jump buffering and coyote time.
-- Smooth facing direction, sprint detection and dynamic sprint FOV.
-- SpringArm camera collision, shoulder offset, mouse/gamepad look and scroll zoom.
-- Landing and wall-impact camera trauma shake.
-- Locomotion state machine: idle, walk, run, jump, fall, landing, kick, knock down and get up.
-- Keyboard, analog left stick, right-stick camera and common gamepad buttons.
-- Procedurally animated low-poly humanoid fallback rig.
+Also included: SpringArm collision, mouse and gamepad look, zoom, dynamic sprint FOV, deterministic camera trauma shake, jump buffering, coyote time, locomotion state machine, impact detection and a procedural humanoid fallback rig.
 
 ### Animation-ready model slot
 
-The controller automatically searches beneath `Player` for an `AnimationPlayer`. When one is present, the procedural placeholder rig is hidden and available clips are used when their names match:
+The controller searches below `Player` for an `AnimationPlayer`. If found, it uses clips named `idle`, `walking`, `running`, `kick`, `knock_down` and `get_up`; optional `jump`, `fall` and `landing` clips are supported. The current repository contains the procedural fallback mannequin. The supplied reference archive includes a 2.85 MB Mixamo GLB with six clips, but it is not included in this commit because the GitHub connector cannot upload that binary asset directly.
 
-- `idle`
-- `walking`
-- `running`
-- `kick`
-- `knock_down`
-- `get_up`
+## QA / known limits
 
-Optional `jump`, `fall` and `landing` clips are also used when present. This keeps the controller compatible with a Mixamo-style rig without hard-coupling movement to a specific skeleton path. The current repository still uses the procedural fallback; the model file from the reference archive has not been committed as a binary asset.
-
-## Test environment
-
-`scenes/game.tscn` reuses the existing prototype-kit floors, platform, ramp, stairs, checkpoint and coin. The original `demo.tscn` and generated kit assets are preserved.
+- The main menu, settings and pause UI are created in GDScript; no external UI plugin is required.
+- The previous automatic-run condition has been corrected: keyboard movement no longer triggers sprint without Shift. Analog gamepad stick sprint remains threshold-based.
+- Audio is absent by design.
+- The current sandbox is a controller test level, not a finished RPG world.
+- Static scene/script consistency checks have been performed. A Godot editor/runtime launch test still requires Godot 4.7+ on a local machine; there is no Godot executable in the editing environment.
 
 ## Project structure
 
@@ -92,24 +88,24 @@ Optional `jump`, `fall` and `landing` clips are also used when present. This kee
 34215/
 ├── scenes/
 │   ├── game.tscn
-│   └── player/
-│       └── player.tscn
+│   ├── player/player.tscn
+│   └── ui/main_menu.tscn
 ├── scripts/
-│   └── player_controller.gd
-├── pieces/                 # generated prototype-kit scenes
+│   ├── game_settings.gd
+│   ├── player_controller.gd
+│   └── ui/
+│       ├── menu_ui.gd
+│       ├── main_menu.gd
+│       └── game_menu.gd
+├── pieces/
 ├── prototype_kit.glb
 ├── prototype_kit_library.tres
-├── demo.tscn               # original showcase
-└── project.godot
+└── demo.tscn
 ```
-
----
 
 ## Original Prototype Kit
 
-A low-poly greybox kit for Godot 4.8 and 4.7: floors, a platform, a ramp, stairs, a wall, a doorway, a coin and a checkpoint. Every piece is built on a 1 m grid with its origin on a grid point. Walkable pieces and walls get collision on import.
-
-Full explanation: <https://godotlearning.com/assets/prototype-kit>
+A low-poly greybox kit for Godot 4.8 and 4.7. All kit pieces share one material and one 64 × 64 palette. Full explanation: <https://godotlearning.com/assets/prototype-kit>
 
 ## Licence
 

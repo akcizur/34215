@@ -1,7 +1,9 @@
 extends CharacterBody3D
 class_name ThirdPersonPlayer
-## Native Godot CharacterBody3D controller based on the uploaded Third Person Gameplay Playtest spec.
-## Uses move_and_slide(), camera-relative movement, SpringArm collision and optional AnimationPlayer clips.
+## Native Godot CharacterBody3D controller based on the uploaded playtest spec.
+## Audio-free by design. Uses move_and_slide(), camera-relative movement and SpringArm collision.
+
+const Settings = preload("res://scripts/game_settings.gd")
 
 signal locomotion_state_changed(state: StringName)
 signal jumped
@@ -84,6 +86,7 @@ enum LocomotionState {
 var current_state: LocomotionState = LocomotionState.IDLE
 var is_running: bool = false
 var horizontal_speed: float = 0.0
+var invert_camera_y: bool = false
 
 var _camera_yaw: float = 0.0
 var _camera_pitch: float = deg_to_rad(-12.0)
@@ -103,26 +106,37 @@ var _spawn_transform: Transform3D
 
 func _ready() -> void:
 	_setup_input_map()
-	_apply_camera_preset()
 	_configure_character_body()
-
 	_spawn_transform = global_transform
-	camera_pivot.position = Vector3(0.0, camera_mount_height, 0.0)
-	camera_arm.spring_length = camera_distance
-	camera_arm.add_excluded_object(get_rid())
-	camera.position = Vector3(camera_offset.x, camera_offset.y, 0.0)
-	camera.fov = default_camera_fov
-	_camera_yaw = camera_pivot.rotation.y
-	camera_pivot.rotation = Vector3(_camera_pitch, _camera_yaw, 0.0)
+	apply_user_settings(Settings.load_settings())
 
 	_find_animation_player()
-	if _animation_player != null:
-		procedural_rig.visible = false
-	else:
-		procedural_rig.visible = true
-
+	procedural_rig.visible = _animation_player == null
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_set_locomotion_state(LocomotionState.IDLE)
+
+
+func apply_user_settings(values: Dictionary) -> void:
+	var preset_name := str(values.get("camera_preset", "SHOULDER"))
+	match preset_name:
+		"CLOSE_COMBAT":
+			camera_preset = CameraPreset.CLOSE_COMBAT
+		"WIDE_CHASE":
+			camera_preset = CameraPreset.WIDE_CHASE
+		"ISOMETRIC":
+			camera_preset = CameraPreset.ISOMETRIC
+		_:
+			camera_preset = CameraPreset.SHOULDER
+
+	horizontal_mouse_sensitivity = clampf(float(values.get("mouse_sensitivity", 0.0022)), 0.0007, 0.006)
+	vertical_mouse_sensitivity = horizontal_mouse_sensitivity
+	invert_camera_y = bool(values.get("invert_camera_y", false))
+	_apply_camera_preset()
+
+	camera_pivot.position = Vector3(0.0, camera_mount_height, 0.0)
+	camera_arm.spring_length = camera_distance
+	camera.position = Vector3(camera_offset.x, camera_offset.y, 0.0)
+	camera.fov = default_camera_fov
 
 
 func _apply_camera_preset() -> void:
@@ -178,15 +192,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			else:
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			get_viewport().set_input_as_handled()
-			return
-
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -231,7 +236,7 @@ func _physics_process(delta: float) -> void:
 	)
 
 	var move_direction := _camera_relative_direction(input_vector)
-	is_running = Input.is_action_pressed("run") or _is_gamepad_trigger_run_pressed() or input_vector.length() >= 0.78
+	is_running = Input.is_action_pressed("run") or _is_gamepad_trigger_run_pressed() or _is_gamepad_stick_run_pressed()
 	if _is_knocked_down:
 		move_direction = Vector3.ZERO
 		is_running = false
@@ -261,7 +266,6 @@ func _physics_process(delta: float) -> void:
 		var turn_weight := 1.0 - exp(-visuals_rotation_smoothness * delta)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, turn_weight)
 
-	# CharacterBody3D performs grounded collision response, slope handling and wall sliding.
 	move_and_slide()
 
 	if not was_on_floor and is_on_floor() and pre_landing_speed > 1.2:
@@ -292,6 +296,9 @@ func _handle_character_actions() -> void:
 	if Input.is_action_just_pressed("reset_player"):
 		global_transform = _spawn_transform
 		velocity = Vector3.ZERO
+		visual_root.rotation = Vector3.ZERO
+		_camera_yaw = 0.0
+		camera_pivot.rotation = Vector3(_camera_pitch, _camera_yaw, 0.0)
 		_is_knocked_down = false
 		_action_timer = 0.0
 		_camera_shake_trauma = 0.0
@@ -477,6 +484,17 @@ func _is_gamepad_trigger_run_pressed() -> bool:
 	return false
 
 
+func _is_gamepad_stick_run_pressed() -> bool:
+	for device_id in Input.get_connected_joypads():
+		var stick := Vector2(
+			Input.get_joy_axis(device_id, JOY_AXIS_LEFT_X),
+			Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
+		)
+		if stick.length() >= 0.78:
+			return true
+	return false
+
+
 func _update_gamepad_camera(delta: float) -> void:
 	for device_id in Input.get_connected_joypads():
 		var look := Vector2(
@@ -489,14 +507,16 @@ func _update_gamepad_camera(delta: float) -> void:
 		var strength := (look.length() - gamepad_deadzone) / (1.0 - gamepad_deadzone)
 		look = look.normalized() * clampf(strength, 0.0, 1.0)
 		_camera_yaw -= look.x * gamepad_look_speed * delta
-		_camera_pitch -= look.y * gamepad_look_speed * delta
+		var pitch_sign := 1.0 if invert_camera_y else -1.0
+		_camera_pitch += look.y * gamepad_look_speed * delta * pitch_sign
 		_apply_camera_rotation()
 		break
 
 
 func _apply_camera_look(delta_x: float, delta_y: float) -> void:
 	_camera_yaw -= delta_x * horizontal_mouse_sensitivity
-	_camera_pitch -= delta_y * vertical_mouse_sensitivity
+	var pitch_sign := 1.0 if invert_camera_y else -1.0
+	_camera_pitch += delta_y * vertical_mouse_sensitivity * pitch_sign
 	_apply_camera_rotation()
 
 
