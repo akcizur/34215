@@ -10,14 +10,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: godot-smoke-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   headless-smoke:
     name: Godot 4.7.2 headless import and player smoke test
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
@@ -36,4 +33,4 @@ jobs:
         run: godot --headless --editor --path . --import --quit
 
       - name: Smoke test player and silent fallback
-        run: godot --headless --path . --script res://tests/character_animation_smoke.gd
+        run: timeout 60s godot --headless --path . --script res://tests/character_animation_smoke.gd
