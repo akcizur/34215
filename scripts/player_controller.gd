@@ -70,6 +70,7 @@ enum LocomotionState {
 @export_range(0.1, 2.0, 0.05) var get_up_duration: float = 0.9
 @export_range(0.0, 360.0, 1.0) var mixamo_model_yaw_offset_degrees: float = 180.0
 @export var mixamo_model_vertical_offset: float = 0.0
+@export var mixamo_model_scale: Vector3 = Vector3.ONE
 
 @export_group("Camera Mount")
 @export var camera_mount_height: float = 1.377
@@ -222,6 +223,7 @@ func _load_mixamo_character() -> void:
 	model_pivot.name = "MixamoCharacterPivot"
 	model_pivot.position.y = mixamo_model_vertical_offset
 	model_pivot.rotation_degrees.y = mixamo_model_yaw_offset_degrees
+	model_pivot.scale = mixamo_model_scale
 	visual_root.add_child(model_pivot)
 
 	imported_root.name = "MixamoBase"
