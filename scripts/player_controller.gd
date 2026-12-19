@@ -8,6 +8,13 @@ signal jumped
 signal landed(impact_speed: float)
 signal wall_hit(impact_speed: float)
 
+enum CameraPreset {
+	SHOULDER,
+	CLOSE_COMBAT,
+	WIDE_CHASE,
+	ISOMETRIC
+}
+
 enum LocomotionState {
 	IDLE,
 	WALK,
@@ -35,6 +42,8 @@ enum LocomotionState {
 @export_range(0.1, 0.6, 0.01) var floor_snap_distance: float = 0.35
 
 @export_group("Camera")
+@export var camera_preset: CameraPreset = CameraPreset.SHOULDER
+@export var use_custom_camera_settings: bool = false
 @export_range(0.0005, 0.01, 0.0001) var horizontal_mouse_sensitivity: float = 0.0022
 @export_range(0.0005, 0.01, 0.0001) var vertical_mouse_sensitivity: float = 0.0022
 @export_range(-90.0, 0.0, 1.0) var camera_min_pitch_deg: float = -90.0
@@ -94,6 +103,7 @@ var _spawn_transform: Transform3D
 
 func _ready() -> void:
 	_setup_input_map()
+	_apply_camera_preset()
 	_configure_character_body()
 
 	_spawn_transform = global_transform
@@ -113,6 +123,33 @@ func _ready() -> void:
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_set_locomotion_state(LocomotionState.IDLE)
+
+
+func _apply_camera_preset() -> void:
+	if use_custom_camera_settings:
+		return
+
+	match camera_preset:
+		CameraPreset.SHOULDER:
+			camera_mount_height = 1.377
+			camera_offset = Vector2(0.358389, 0.481816)
+			camera_distance = 1.23577
+			_camera_pitch = deg_to_rad(-12.0)
+		CameraPreset.CLOSE_COMBAT:
+			camera_mount_height = 1.44
+			camera_offset = Vector2(0.46, 0.24)
+			camera_distance = 0.95
+			_camera_pitch = deg_to_rad(-10.0)
+		CameraPreset.WIDE_CHASE:
+			camera_mount_height = 1.5
+			camera_offset = Vector2(0.0, 0.65)
+			camera_distance = 2.35
+			_camera_pitch = deg_to_rad(-14.0)
+		CameraPreset.ISOMETRIC:
+			camera_mount_height = 1.75
+			camera_offset = Vector2(0.0, 2.1)
+			camera_distance = 3.3
+			_camera_pitch = deg_to_rad(-25.0)
 
 
 func _configure_character_body() -> void:
@@ -194,7 +231,7 @@ func _physics_process(delta: float) -> void:
 	)
 
 	var move_direction := _camera_relative_direction(input_vector)
-	is_running = Input.is_action_pressed("run") or input_vector.length() >= 0.78
+	is_running = Input.is_action_pressed("run") or _is_gamepad_trigger_run_pressed() or input_vector.length() >= 0.78
 	if _is_knocked_down:
 		move_direction = Vector3.ZERO
 		is_running = false
@@ -433,6 +470,13 @@ func _update_procedural_animation(delta: float, input_vector: Vector2) -> void:
 		right_arm.rotation.z = lerpf(right_arm.rotation.z, 0.0, recovery)
 
 
+func _is_gamepad_trigger_run_pressed() -> bool:
+	for device_id in Input.get_connected_joypads():
+		if Input.get_joy_axis(device_id, JOY_AXIS_TRIGGER_RIGHT) > 0.4:
+			return true
+	return false
+
+
 func _update_gamepad_camera(delta: float) -> void:
 	for device_id in Input.get_connected_joypads():
 		var look := Vector2(
@@ -534,6 +578,10 @@ func _setup_input_map() -> void:
 	_bind_joy_axis(&"move_forward", JOY_AXIS_LEFT_Y, -1.0)
 	_bind_joy_axis(&"move_back", JOY_AXIS_LEFT_Y, 1.0)
 
+	_bind_joy_button(&"move_forward", JOY_BUTTON_DPAD_UP)
+	_bind_joy_button(&"move_back", JOY_BUTTON_DPAD_DOWN)
+	_bind_joy_button(&"move_left", JOY_BUTTON_DPAD_LEFT)
+	_bind_joy_button(&"move_right", JOY_BUTTON_DPAD_RIGHT)
 	_bind_joy_button(&"run", JOY_BUTTON_LEFT_SHOULDER)
 	_bind_joy_button(&"run", JOY_BUTTON_RIGHT_SHOULDER)
 	_bind_joy_button(&"jump", JOY_BUTTON_A)
