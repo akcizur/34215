@@ -1,36 +1,78 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_controller"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerCollision"]
-radius = 0.32
+radius = 0.3
 height = 1.8
 
-[sub_resource type="StandardMaterial3D" id="BodyMaterial"]
-albedo_color = Color(0.22, 0.29, 0.32, 1)
+[sub_resource type="SphereShape3D" id="CameraProbe"]
+radius = 0.18
+
+[sub_resource type="StandardMaterial3D" id="TorsoMaterial"]
+albedo_color = Color(0.13, 0.15, 0.17, 1)
 roughness = 0.82
 
-[sub_resource type="StandardMaterial3D" id="AccentMaterial"]
-albedo_color = Color(0.55, 0.78, 0.72, 1)
+[sub_resource type="StandardMaterial3D" id="TrimMaterial"]
+albedo_color = Color(0.61, 0.65, 0.65, 1)
 roughness = 0.72
 
-[sub_resource type="CapsuleMesh" id="BodyMesh"]
-material = SubResource("BodyMaterial")
-radius = 0.3
-height = 1.5
+[sub_resource type="StandardMaterial3D" id="LegMaterial"]
+albedo_color = Color(0.22, 0.24, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="BootMaterial"]
+albedo_color = Color(0.055, 0.06, 0.065, 1)
+roughness = 0.95
+
+[sub_resource type="CapsuleMesh" id="TorsoMesh"]
+material = SubResource("TorsoMaterial")
+radius = 0.25
+height = 0.86
 radial_segments = 12
 rings = 6
 
 [sub_resource type="SphereMesh" id="HeadMesh"]
-material = SubResource("AccentMaterial")
-radius = 0.19
-height = 0.38
+material = SubResource("TrimMaterial")
+radius = 0.18
+height = 0.36
 radial_segments = 12
-rings = 6
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="NeckMesh"]
+material = SubResource("LegMaterial")
+radius = 0.075
+height = 0.22
+radial_segments = 10
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="ArmMesh"]
+material = SubResource("LegMaterial")
+radius = 0.085
+height = 0.58
+radial_segments = 10
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="LegMesh"]
+material = SubResource("LegMaterial")
+radius = 0.12
+height = 0.7
+radial_segments = 10
+rings = 4
+
+[sub_resource type="BoxMesh" id="FootMesh"]
+material = SubResource("BootMaterial")
+size = Vector3(0.23, 0.13, 0.36)
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
 collision_mask = 1
+floor_snap_length = 0.35
+floor_max_angle = 0.837758
+floor_constant_speed = true
+floor_stop_on_slope = true
+floor_block_on_wall = true
+safe_margin = 0.001
 script = ExtResource("1_controller")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -39,22 +81,70 @@ shape = SubResource("PlayerCollision")
 
 [node name="VisualRoot" type="Node3D" parent="."]
 
-[node name="Body" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 0.94, 0)
-mesh = SubResource("BodyMesh")
+[node name="ProceduralRig" type="Node3D" parent="VisualRoot"]
 
-[node name="Head" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 1.7, 0)
+[node name="TorsoPivot" type="Node3D" parent="VisualRoot/ProceduralRig"]
+position = Vector3(0, 1.12, 0)
+
+[node name="Torso" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/TorsoPivot"]
+mesh = SubResource("TorsoMesh")
+
+[node name="Neck" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/TorsoPivot"]
+position = Vector3(0, 0.48, 0)
+mesh = SubResource("NeckMesh")
+
+[node name="Head" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/TorsoPivot"]
+position = Vector3(0, 0.69, 0)
 mesh = SubResource("HeadMesh")
 
+[node name="ArmL" type="Node3D" parent="VisualRoot/ProceduralRig/TorsoPivot"]
+position = Vector3(-0.29, 0.29, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/TorsoPivot/ArmL"]
+position = Vector3(0, -0.27, 0)
+mesh = SubResource("ArmMesh")
+
+[node name="ArmR" type="Node3D" parent="VisualRoot/ProceduralRig/TorsoPivot"]
+position = Vector3(0.29, 0.29, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/TorsoPivot/ArmR"]
+position = Vector3(0, -0.27, 0)
+mesh = SubResource("ArmMesh")
+
+[node name="LegL" type="Node3D" parent="VisualRoot/ProceduralRig"]
+position = Vector3(-0.14, 0.84, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/LegL"]
+position = Vector3(0, -0.34, 0)
+mesh = SubResource("LegMesh")
+
+[node name="Foot" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/LegL"]
+position = Vector3(0, -0.69, -0.075)
+mesh = SubResource("FootMesh")
+
+[node name="LegR" type="Node3D" parent="VisualRoot/ProceduralRig"]
+position = Vector3(0.14, 0.84, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/LegR"]
+position = Vector3(0, -0.34, 0)
+mesh = SubResource("LegMesh")
+
+[node name="Foot" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/LegR"]
+position = Vector3(0, -0.69, -0.075)
+mesh = SubResource("FootMesh")
+
 [node name="CameraPivot" type="Node3D" parent="."]
-position = Vector3(0, 1.48, 0)
+position = Vector3(0, 1.377, 0)
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
-spring_length = 4.3
+spring_length = 1.23577
 margin = 0.2
+shape = SubResource("CameraProbe")
 collision_mask = 1
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+position = Vector3(0.358389, 0.481816, 0)
 current = true
 fov = 70.0
+near = 0.05
+far = 1500.0

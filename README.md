@@ -1,36 +1,77 @@
 # 34215 — Third-Person RPG Prototype
 
-A small, playable third-person movement prototype built on the original low-poly Prototype Kit. The default launch scene is now `res://scenes/game.tscn`; the original kit showcase remains available as `res://demo.tscn`.
+A native Godot 4.7+ third-person movement sandbox built on the original low-poly Prototype Kit. The configured main scene is `res://scenes/game.tscn`; the original kit showcase remains available as `res://demo.tscn`.
 
-## Play the RPG prototype
+## Run
 
-Open the project in **Godot 4.7 or newer** and press **F6** with `scenes/game.tscn` open, or press **F5** to launch the configured main scene.
+Open the project in Godot 4.7 or newer and press **F5**.
 
-### Controls
+## Controls
 
-| Input | Action |
-| --- | --- |
-| W / A / S / D | Camera-relative movement |
-| Mouse | Orbit the third-person camera |
-| Shift | Sprint |
-| Space | Jump |
-| Mouse wheel | Zoom in / out |
-| Esc | Release / recapture the mouse |
-| Left mouse button | Recapture the mouse when it is visible |
+| Action | Keyboard / mouse | Gamepad |
+| --- | --- | --- |
+| Move | W / A / S / D or arrow keys | Left stick |
+| Run | Shift | L1 / R1 or push the left stick past 78% |
+| Jump | Space | A / Cross |
+| Kick | F | X / Square |
+| Fall down | K | B / Circle |
+| Get up | G | Y / Triangle |
+| Camera | Captured mouse | Right stick |
+| Zoom | Mouse wheel | — |
+| Release / capture mouse | Esc / left click | — |
+| Reset player | R | — |
 
-The mouse is captured automatically when the game starts. Default actions are registered by the player controller at runtime, so no manual Input Map setup is required.
+The game captures the mouse on start. Press Esc to release it; click the game window to capture it again.
 
-## Player and camera
+## Character controller
 
-- `scenes/player/player.tscn` contains a `CharacterBody3D`, capsule collision, temporary capsule/sphere character visual, and a `SpringArm3D` camera rig.
-- `scripts/player_controller.gd` implements camera-relative movement, acceleration/deceleration, smooth character facing, gravity, jump, sprint, mouse look, collision-aware camera distance, and wheel zoom.
-- The physics body remains upright; only `VisualRoot` rotates toward the movement direction.
-- The camera uses a 70° field of view, 4.3 m default spring length, and a slight right-shoulder offset.
-- The placeholder character is intentional. Replace the meshes under `VisualRoot` with a humanoid model and an `AnimationTree` when animation assets are available.
+`scripts/player_controller.gd` is a native `CharacterBody3D` controller. Movement runs in `_physics_process()` and ends in Godot's `move_and_slide()`, which handles grounded collision response, slopes and wall sliding.
+
+### Reference defaults (from the attached Third Person Gameplay Playtest spec)
+
+| Parameter | Default |
+| --- | ---: |
+| Walk speed | 3.0 m/s |
+| Run speed | 5.0 m/s |
+| Jump velocity | 4.5 m/s |
+| Gravity | 9.8 m/s² |
+| Visual turn smoothing | 10 |
+| Idle threshold | 0.15 m/s |
+| Run state threshold | 3.5 m/s |
+| Mouse sensitivity | 0.0022 |
+| Camera mount height | 1.377 m |
+| Camera shoulder offset | X 0.358 / Y 0.482 m |
+| Camera spring length | 1.236 m |
+| Camera FOV | 70° / 78° sprint |
+
+### Included systems
+
+- Camera-relative movement, acceleration, deceleration and air control.
+- Grounded movement with slope limit, floor snapping and constant ground speed.
+- Jump buffering and coyote time.
+- Smooth facing direction, sprint detection and dynamic sprint FOV.
+- SpringArm camera collision, shoulder offset, mouse/gamepad look and scroll zoom.
+- Landing and wall-impact camera trauma shake.
+- Locomotion state machine: idle, walk, run, jump, fall, landing, kick, knock down and get up.
+- Keyboard, analog left stick, right-stick camera and common gamepad buttons.
+- Procedurally animated low-poly humanoid fallback rig.
+
+### Animation-ready model slot
+
+The controller automatically searches beneath `Player` for an `AnimationPlayer`. When one is present, the procedural placeholder rig is hidden and available clips are used when their names match:
+
+- `idle`
+- `walking`
+- `running`
+- `kick`
+- `knock_down`
+- `get_up`
+
+Optional `jump`, `fall` and `landing` clips are also used when present. This keeps the controller compatible with a Mixamo-style rig without hard-coupling movement to a specific skeleton path. The current repository still uses the procedural fallback; the model file from the reference archive has not been committed as a binary asset.
 
 ## Test environment
 
-`scenes/game.tscn` builds a 20 × 20 m test area from the existing 4 × 4 m floor pieces. It includes a platform, ramp, stairs, checkpoint and coin for movement and traversal tests. The original `demo.tscn` and generated kit assets are preserved.
+`scenes/game.tscn` reuses the existing prototype-kit floors, platform, ramp, stairs, checkpoint and coin. The original `demo.tscn` and generated kit assets are preserved.
 
 ## Project structure
 
@@ -53,34 +94,9 @@ The mouse is captured automatically when the game starts. Default actions are re
 
 ## Original Prototype Kit
 
-A low-poly greybox kit for blocking out 3D levels in Godot 4.8 and 4.7: floors, a platform, a ramp, stairs, a wall, a doorway, a coin and a checkpoint. Every piece is built on a 1 m grid with its origin on a grid point, so pieces snap together with the editor's 1 m grid snap or in a GridMap. Walkable pieces and walls get collision on import. All pieces share one material and one 64 × 64 palette texture.
+A low-poly greybox kit for Godot 4.8 and 4.7: floors, a platform, a ramp, stairs, a wall, a doorway, a coin and a checkpoint. Every piece is built on a 1 m grid with its origin on a grid point. Walkable pieces and walls get collision on import.
 
-Page with the full explanation: <https://godotlearning.com/assets/prototype-kit>
-
-## What is in this folder
-
-- `prototype_kit.glb`: all nine pieces in one glTF binary, modelled in Blender 5.2 with the palette embedded. glTF validator 2.0.0-dev.3.10: 0 errors, 0 warnings (2026-10-18).
-- `prototype_kit.glb.import`: import settings and the post-import script.
-- `pieces/`: one scene per piece, generated by `kit_import.gd`.
-- `prototype_kit_library.tres`: a MeshLibrary for GridMap.
-- `palette_material.tres` and `palette.png`: the shared material and palette.
-- `demo.tscn`, `demo.gd`: the original kit showcase and orbit camera.
-
-## Pieces
-
-Sizes are width (x) × depth (z) × height (y), in metres, measured from the imported meshes.
-
-| Piece | Size | Origin | Collision |
-| --- | --- | --- | --- |
-| `floor_4x4` | 4 × 4 × 0.2 | centre of the top face (top at y = 0) | convex box |
-| `floor_2x2` | 2 × 2 × 0.2 | centre of the top face | convex box |
-| `platform_2x2` | 2 × 2 × 1 | centre of the bottom face | convex box |
-| `ramp_2x1` | 2 × 2 × 1, rises 1 m over 2 m towards -z | centre of the bottom face | convex wedge |
-| `stairs_2x1` | 2 × 2 × 1, four 0.25 m steps towards -z | centre of the bottom face | convex wedge |
-| `wall_2x2` | 2 × 0.2 × 2 | bottom of the back face, centred along the length | convex box |
-| `doorway_2x2` | 2 × 0.2 × 2, opening 1.2 m wide | same as the wall | trimesh |
-| `coin` | 0.5 × 0.104 × 0.5 | its centre | none |
-| `checkpoint` | 1.14 × 1 × 2 (pad 1 m across) | centre of the bottom of the pad | none |
+Full explanation: <https://godotlearning.com/assets/prototype-kit>
 
 ## Licence
 
