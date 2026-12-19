@@ -11,6 +11,7 @@ var _debug_panel: PanelContainer
 var _debug_label: Label
 var _debug_timer: float = 0.0
 var _debug_enabled: bool = false
+var _in_settings: bool = false
 
 
 func _ready() -> void:
@@ -24,13 +25,17 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo:
+	if not (event is InputEventKey):
 		return
 
-	if event.keycode == KEY_ESCAPE:
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+
+	if key_event.keycode == KEY_ESCAPE:
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
-	elif event.keycode == KEY_F3:
+	elif key_event.keycode == KEY_F3:
 		_debug_enabled = not _debug_enabled
 		_debug_panel.visible = _debug_enabled
 		_settings["show_debug_hud"] = _debug_enabled
@@ -73,6 +78,7 @@ func _clear_pause_page() -> void:
 
 
 func _show_pause_page() -> void:
+	_in_settings = false
 	_clear_pause_page()
 
 	var center := CenterContainer.new()
@@ -94,6 +100,7 @@ func _show_pause_page() -> void:
 	var resume := UI.make_button("RESUME", true)
 	resume.pressed.connect(_resume)
 	content.add_child(resume)
+	resume.grab_focus()
 
 	var settings := UI.make_button("SETTINGS")
 	settings.pressed.connect(_show_settings_page)
@@ -105,6 +112,7 @@ func _show_pause_page() -> void:
 
 
 func _show_settings_page() -> void:
+	_in_settings = true
 	_clear_pause_page()
 
 	var center := CenterContainer.new()
@@ -169,6 +177,7 @@ func _show_settings_page() -> void:
 		_show_pause_page()
 	)
 	actions.add_child(save)
+	save.grab_focus()
 
 	var back := UI.make_button("BACK")
 	back.pressed.connect(_show_pause_page)
@@ -219,7 +228,10 @@ func _update_debug_text() -> void:
 
 func _toggle_pause() -> void:
 	if get_tree().paused:
-		_resume()
+		if _in_settings:
+			_show_pause_page()
+		else:
+			_resume()
 	else:
 		_pause()
 
