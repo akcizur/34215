@@ -131,6 +131,10 @@ func _test_animation_tree_playback(player: Node) -> bool:
 		_fail("AnimationTree is missing or inactive.")
 		return false
 
+	# The test drives playback directly, so use idle callbacks after detaching
+	# the character physics controller from the test sequence.
+	animation_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+
 	var playback := animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
 	if playback == null:
 		_fail("AnimationTree did not expose a state-machine playback object.")
@@ -148,25 +152,30 @@ func _test_animation_tree_playback(player: Node) -> bool:
 		return false
 
 	playback.travel(&"kick")
-	await create_timer(0.35).timeout
+	await _wait_animation_frames(24)
 	if playback.get_current_node() != &"kick":
 		_fail("Kick animation state transition failed. Current state: " + String(playback.get_current_node()))
 		return false
 
 	playback.travel(&"get_up")
-	await create_timer(0.35).timeout
+	await _wait_animation_frames(24)
 	if playback.get_current_node() != &"get_up":
 		_fail("Get-up animation state transition failed. Current state: " + String(playback.get_current_node()))
 		return false
 
 	playback.travel(&"knock_down")
-	await create_timer(0.35).timeout
+	await _wait_animation_frames(24)
 	if playback.get_current_node() != &"knock_down":
 		_fail("Knockdown animation state transition failed. Current state: " + String(playback.get_current_node()))
 		return false
 
 	print("PASS: AnimationTree blendspace and one-shot state transitions.")
 	return true
+
+
+func _wait_animation_frames(frame_count: int) -> void:
+	for frame_index in range(frame_count):
+		await process_frame
 
 
 func _fail(message: String) -> void:
