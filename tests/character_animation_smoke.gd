@@ -59,6 +59,8 @@ func _run_smoke_test() -> void:
 			return
 
 		print("PASS: Mixamo model, six animation clips and AnimationTree are active.")
+		if not await _test_animation_tree_playback(player):
+			return
 	else:
 		if not procedural_rig.visible:
 			_fail("Procedural fallback must remain visible when the local Mixamo asset is absent.")
@@ -96,6 +98,15 @@ func _test_animation_tree_runtime(player: Node) -> bool:
 	var animation_tree := player.get("_animation_tree") as AnimationTree
 	if animation_tree == null or not animation_tree.active:
 		_fail("Runtime Mixamo AnimationTree could not be built from the six expected clips.")
+		return false
+
+	return await _test_animation_tree_playback(player)
+
+
+func _test_animation_tree_playback(player: Node) -> bool:
+	var animation_tree := player.get("_animation_tree") as AnimationTree
+	if animation_tree == null or not animation_tree.active:
+		_fail("AnimationTree is missing or inactive.")
 		return false
 
 	var playback := animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
