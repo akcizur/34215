@@ -4,7 +4,7 @@
 
 [sub_resource type="CapsuleShape3D" id="PlayerCollision"]
 radius = 0.3
-height = 1.8
+height = 2.0
 
 [sub_resource type="SphereShape3D" id="CameraProbe"]
 radius = 0.18
@@ -76,7 +76,7 @@ safe_margin = 0.001
 script = ExtResource("1_controller")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.9, 0)
+position = Vector3(0, 1.0, 0)
 shape = SubResource("PlayerCollision")
 
 [node name="VisualRoot" type="Node3D" parent="."]
@@ -119,7 +119,7 @@ position = Vector3(0, -0.34, 0)
 mesh = SubResource("LegMesh")
 
 [node name="Foot" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/LegL"]
-position = Vector3(0, -0.69, -0.075)
+position = Vector3(0, -0.8, -0.075)
 mesh = SubResource("FootMesh")
 
 [node name="LegR" type="Node3D" parent="VisualRoot/ProceduralRig"]
@@ -130,7 +130,7 @@ position = Vector3(0, -0.34, 0)
 mesh = SubResource("LegMesh")
 
 [node name="Foot" type="MeshInstance3D" parent="VisualRoot/ProceduralRig/LegR"]
-position = Vector3(0, -0.69, -0.075)
+position = Vector3(0, -0.8, -0.075)
 mesh = SubResource("FootMesh")
 
 [node name="CameraPivot" type="Node3D" parent="."]
