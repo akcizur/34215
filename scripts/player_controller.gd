@@ -409,6 +409,8 @@ func _update_procedural_animation(delta: float, input_vector: Vector2) -> void:
 		right_leg.rotation.x = lerpf(right_leg.rotation.x, 0.0, relax)
 		left_arm.rotation.x = lerpf(left_arm.rotation.x, 0.0, relax)
 		right_arm.rotation.x = lerpf(right_arm.rotation.x, 0.0, relax)
+		left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.0, relax)
+		right_arm.rotation.z = lerpf(right_arm.rotation.z, 0.0, relax)
 		torso_pivot.position.y = lerpf(torso_pivot.position.y, 1.12 + sin(Time.get_ticks_msec() * 0.001 * 2.2) * 0.012, relax)
 		torso_pivot.rotation.x = lerpf(torso_pivot.rotation.x, 0.0, relax)
 
@@ -425,7 +427,10 @@ func _update_procedural_animation(delta: float, input_vector: Vector2) -> void:
 		left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.75, 1.0 - exp(-5.0 * delta))
 		right_arm.rotation.z = lerpf(right_arm.rotation.z, -0.75, 1.0 - exp(-5.0 * delta))
 	elif current_state == LocomotionState.GET_UP:
-		torso_pivot.rotation.x = lerpf(torso_pivot.rotation.x, 0.0, 1.0 - exp(-4.0 * delta))
+		var recovery := 1.0 - exp(-4.0 * delta)
+		torso_pivot.rotation.x = lerpf(torso_pivot.rotation.x, 0.0, recovery)
+		left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.0, recovery)
+		right_arm.rotation.z = lerpf(right_arm.rotation.z, 0.0, recovery)
 
 
 func _update_gamepad_camera(delta: float) -> void:
@@ -556,7 +561,7 @@ func _bind_keys(action_name: StringName, key_codes: Array[int]) -> void:
 		InputMap.action_add_event(action_name, key_event)
 
 
-func _bind_joy_axis(action_name: StringName, axis: JoyAxis, axis_value: float) -> void:
+func _bind_joy_axis(action_name: StringName, axis: int, axis_value: float) -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
 
@@ -572,7 +577,7 @@ func _bind_joy_axis(action_name: StringName, axis: JoyAxis, axis_value: float) -
 	InputMap.action_add_event(action_name, joy_event)
 
 
-func _bind_joy_button(action_name: StringName, button: JoyButton) -> void:
+func _bind_joy_button(action_name: StringName, button: int) -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
 
