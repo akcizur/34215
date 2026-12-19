@@ -6,6 +6,14 @@ const UI = preload("res://scripts/ui/menu_ui.gd")
 
 var _settings: Dictionary = {}
 var _page_root: Control
+var _current_page: StringName = &"home"
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE and _current_page != &"home":
+			_show_home()
+			get_viewport().set_input_as_handled()
 
 
 func _ready() -> void:
@@ -25,17 +33,15 @@ func _build_background() -> void:
 
 	var top_line := ColorRect.new()
 	top_line.color = Color(1, 1, 1, 0.07)
-	top_line.position = Vector2(0, 34)
-	top_line.size = Vector2(0, 1)
-	top_line.anchor_right = 1.0
+	top_line.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top_line.offset_top = 34
+	top_line.offset_bottom = 35
 	top_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.add_child(top_line)
 
 	var accent_line := ColorRect.new()
 	accent_line.color = UI.ACCENT
-	accent_line.position = Vector2(0, 0)
-	accent_line.size = Vector2(3, 0)
-	accent_line.anchor_bottom = 1.0
+	accent_line.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	accent_line.offset_left = 42
 	accent_line.offset_right = 45
 	accent_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,6 +57,7 @@ func _clear_page() -> void:
 
 
 func _show_home() -> void:
+	_current_page = &"home"
 	_clear_page()
 
 	var margins := MarginContainer.new()
@@ -93,6 +100,7 @@ func _show_home() -> void:
 	var quit_button := UI.make_button("QUIT")
 	quit_button.pressed.connect(func() -> void: get_tree().quit())
 	left.add_child(quit_button)
+	start_button.grab_focus()
 
 	var right := VBoxContainer.new()
 	right.custom_minimum_size.x = 320
@@ -101,7 +109,7 @@ func _show_home() -> void:
 	columns.add_child(right)
 
 	var rule := ColorRect.new()
-	rule.custom_minimum_size = Vector2(1, 260)
+	rule.custom_minimum_size = Vector2(220, 1)
 	rule.color = UI.LINE
 	right.add_child(rule)
 
@@ -120,6 +128,7 @@ func _show_home() -> void:
 
 
 func _show_settings() -> void:
+	_current_page = &"settings"
 	_clear_page()
 
 	var margin := _make_page_margin()
@@ -136,6 +145,7 @@ func _show_settings() -> void:
 	preset_row.add_child(_row_label("CAMERA PRESET"))
 	var preset := OptionButton.new()
 	preset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.style_option_button(preset)
 	preset.add_item("Shoulder")
 	preset.add_item("Close combat")
 	preset.add_item("Wide chase")
@@ -155,6 +165,7 @@ func _show_settings() -> void:
 	sensitivity.step = 0.0001
 	sensitivity.value = float(_settings.get("mouse_sensitivity", 0.0022))
 	sensitivity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.style_slider(sensitivity)
 	sensitivity.value_changed.connect(func(value: float) -> void:
 		sensitivity_value.text = "%.4f" % value
 	)
@@ -165,16 +176,19 @@ func _show_settings() -> void:
 	var invert := CheckBox.new()
 	invert.text = "Invert vertical camera"
 	invert.button_pressed = bool(_settings.get("invert_camera_y", false))
+	UI.style_checkbox(invert)
 	content.add_child(invert)
 
 	var debug := CheckBox.new()
 	debug.text = "Show performance HUD by default"
 	debug.button_pressed = bool(_settings.get("show_debug_hud", false))
+	UI.style_checkbox(debug)
 	content.add_child(debug)
 
 	var fullscreen := CheckBox.new()
 	fullscreen.text = "Fullscreen"
 	fullscreen.button_pressed = bool(_settings.get("fullscreen", false))
+	UI.style_checkbox(fullscreen)
 	content.add_child(fullscreen)
 
 	var actions := HBoxContainer.new()
@@ -202,6 +216,7 @@ func _show_settings() -> void:
 
 
 func _show_controls() -> void:
+	_current_page = &"controls"
 	_clear_page()
 
 	var margin := _make_page_margin()
