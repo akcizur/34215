@@ -70,9 +70,30 @@ The game captures the mouse after starting a session. Esc opens the pause menu a
 
 Also included: SpringArm collision, mouse and gamepad look, zoom, dynamic sprint FOV, deterministic camera trauma shake, jump buffering, coyote time, locomotion state machine, impact detection and a procedural humanoid fallback rig.
 
-### Animation-ready model slot
+### Mixamo character and animation implementation
 
-The controller searches below `Player` for an `AnimationPlayer`. If found, it uses clips named `idle`, `walking`, `running`, `kick`, `knock_down` and `get_up`; optional `jump`, `fall` and `landing` clips are supported. The current repository contains the procedural fallback mannequin. The supplied reference archive includes a 2.85 MB Mixamo GLB with six clips, but it is not included in this commit because the GitHub connector cannot upload that binary asset directly.
+The player controller now loads a real Mixamo GLB from `res://assets/characters/mixamo_base.glb` and builds an `AnimationTree` at runtime. The tree uses a 1D locomotion blendspace for Idle / Walk / Run and one-shot states for Kick, Knockdown and GetUp. Cross-fades use the configurable animation blend time.
+
+The supplied Mixamo model contains a 65-bone `mixamorig` skeleton and six native animation clips:
+
+| Mixamo clip | Controller use |
+| --- | --- |
+| `idle` | Locomotion blendspace at 0 m/s |
+| `walking` | Locomotion blendspace at walk speed |
+| `running` | Locomotion blendspace at run speed |
+| `kick` | Kick action (F / gamepad X) |
+| `knock_down` | Knockdown pose (K / gamepad B) |
+| `get_up` | Recovery action (G / gamepad Y) |
+
+The Mixamo GLB is **not committed to the public repository**. Adobe permits using Mixamo characters and animations in video games, but its Content Files terms restrict standalone redistribution. Run the local importer against the original uploaded `metadata.zip`:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\\tools\\import_mixamo_character.ps1 -ArchivePath "C:\\path\\to\\metadata.zip"
+```
+
+The importer reconstructs the three split GLB parts, verifies the GLB 2.0 container, required clip names, byte size and SHA-256, then writes the local file under `assets/characters/`. The binary is excluded by `.gitignore`. The procedural fallback remains available when the GLB is absent. See [assets/characters/README.md](assets/characters/README.md) for details.
+
+The separately uploaded `Universal Animation Library 2 [Standard].zip` contains 43 Quaternius clips on a different 65-bone rig and is CC0 1.0. It is not directly interchangeable with the Mixamo skeleton: BoneMap / SkeletonProfileHumanoid retargeting and rest-pose verification are required before using those clips on this character. The six native Mixamo clips are the active set in this build. Jump / Fall / Landing currently use the idle end of the locomotion blendspace because the supplied Mixamo GLB has no dedicated jump clips.
 
 ## QA / known limits
 
@@ -80,7 +101,7 @@ The controller searches below `Player` for an `AnimationPlayer`. If found, it us
 - The previous automatic-run condition has been corrected: keyboard movement no longer triggers sprint without Shift. Analog gamepad stick sprint remains threshold-based.
 - Audio is absent by design.
 - The current sandbox is a controller test level, not a finished RPG world.
-- Static scene/script consistency checks have been performed. A Godot editor/runtime launch test still requires Godot 4.7+ on a local machine; there is no Godot executable in the editing environment.
+- GitHub Actions runs Godot 4.7.2 headless import and a player smoke test. The CI path tests the audio-free procedural fallback and builds a synthetic AnimationTree to verify blendspace / one-shot transitions. Actual Mixamo animation playback still requires running the local importer first.
 
 ## Project structure
 
@@ -97,6 +118,10 @@ The controller searches below `Player` for an `AnimationPlayer`. If found, it us
 │       ├── menu_ui.gd
 │       ├── main_menu.gd
 │       └── game_menu.gd
+├── assets/characters/       # local-only Mixamo GLB; ignored by Git
+├── tools/import_mixamo_character.ps1
+├── tests/character_animation_smoke.gd
+├── .github/workflows/godot-smoke.yml
 ├── pieces/
 ├── prototype_kit.glb
 ├── prototype_kit_library.tres
