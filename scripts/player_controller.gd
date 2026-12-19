@@ -366,7 +366,7 @@ func _build_mixamo_animation_tree() -> void:
 	_animation_tree.tree_root = state_machine
 	add_child(_animation_tree)
 	_animation_tree.anim_player = _animation_tree.get_path_to(_animation_player)
-	_animation_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+	_animation_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 	_animation_tree.active = true
 
 	_animation_states[&"locomotion"] = true
