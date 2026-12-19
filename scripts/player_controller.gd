@@ -273,6 +273,9 @@ func _build_mixamo_animation_tree() -> void:
 	var kick_clip := _resolve_animation_clip(&"kick")
 	var knock_down_clip := _resolve_animation_clip(&"knock_down")
 	var get_up_clip := _resolve_animation_clip(&"get_up")
+	var jump_clip := _resolve_animation_clip(&"jump")
+	var fall_clip := _resolve_animation_clip(&"fall")
+	var landing_clip := _resolve_animation_clip(&"landing")
 
 	_animation_clip_by_state = {
 		"idle": idle_clip,
@@ -280,7 +283,10 @@ func _build_mixamo_animation_tree() -> void:
 		"running": run_clip if run_clip != &"" else (walk_clip if walk_clip != &"" else idle_clip),
 		"kick": kick_clip,
 		"knock_down": knock_down_clip,
-		"get_up": get_up_clip
+		"get_up": get_up_clip,
+		"jump": jump_clip,
+		"fall": fall_clip,
+		"landing": landing_clip
 	}
 
 	var locomotion := AnimationNodeBlendSpace1D.new()
@@ -314,7 +320,10 @@ func _build_mixamo_animation_tree() -> void:
 	var graph_positions := {
 		"kick": Vector2(260, -110),
 		"knock_down": Vector2(260, 0),
-		"get_up": Vector2(260, 110)
+		"get_up": Vector2(260, 110),
+		"jump": Vector2(480, -150),
+		"fall": Vector2(480, -45),
+		"landing": Vector2(480, 70)
 	}
 
 	for state_name in one_shot_clips.keys():
@@ -598,6 +607,12 @@ func _animation_for_state(state: LocomotionState) -> StringName:
 			return &"knock_down"
 		LocomotionState.GET_UP:
 			return &"get_up"
+		LocomotionState.JUMP:
+			return &"jump"
+		LocomotionState.FALL:
+			return &"fall"
+		LocomotionState.LANDING:
+			return &"landing"
 		_:
 			return &"locomotion"
 
