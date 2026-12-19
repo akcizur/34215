@@ -1,0 +1,114 @@
+[gd_scene format=3 uid="uid://c08jc0mopxsab"]
+
+[ext_resource type="Script" uid="uid://dttuw84k0gj5b" path="res://demo.gd" id="1_demo"]
+[ext_resource type="MeshLibrary" uid="uid://ckovtm8yo1oby" path="res://prototype_kit_library.tres" id="2_library"]
+[ext_resource type="PackedScene" uid="uid://c83s4q8kwupn3" path="res://pieces/floor_4x4.tscn" id="3_floor_4x4"]
+[ext_resource type="PackedScene" uid="uid://cjnuaq8cfttp8" path="res://pieces/floor_2x2.tscn" id="4_floor_2x2"]
+[ext_resource type="PackedScene" uid="uid://cqb2fjnekfvu7" path="res://pieces/platform_2x2.tscn" id="5_platform"]
+[ext_resource type="PackedScene" uid="uid://cuj8n2jdfpvit" path="res://pieces/ramp_2x1.tscn" id="6_ramp"]
+[ext_resource type="PackedScene" uid="uid://cg7gqj7chhjw3" path="res://pieces/stairs_2x1.tscn" id="7_stairs"]
+[ext_resource type="PackedScene" uid="uid://c6dkn0e005t6m" path="res://pieces/wall_2x2.tscn" id="8_wall"]
+[ext_resource type="PackedScene" uid="uid://cvytlbj47tram" path="res://pieces/doorway_2x2.tscn" id="9_doorway"]
+[ext_resource type="PackedScene" uid="uid://do0n2l2cbmeob" path="res://pieces/coin.tscn" id="10_coin"]
+[ext_resource type="PackedScene" uid="uid://ck68tqwcdapgo" path="res://pieces/checkpoint.tscn" id="11_checkpoint"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
+sky_top_color = Color(0.36, 0.52, 0.72, 1)
+sky_horizon_color = Color(0.66, 0.72, 0.8, 1)
+ground_bottom_color = Color(0.42, 0.45, 0.5, 1)
+ground_horizon_color = Color(0.66, 0.72, 0.8, 1)
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("ProceduralSkyMaterial_day")
+
+[sub_resource type="Environment" id="Environment_day"]
+background_mode = 2
+sky = SubResource("Sky_day")
+tonemap_mode = 2
+
+[node name="Demo" type="Node3D" unique_id=194725717]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1737057587]
+environment = SubResource("Environment_day")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1398430612]
+transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1439576073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 10, 12.2)
+fov = 50.0
+
+[node name="Ground" type="Node3D" parent="." unique_id=1285976365]
+
+[node name="Floor1" parent="Ground" unique_id=1693357357 instance=ExtResource("3_floor_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
+
+[node name="Floor2" parent="Ground" unique_id=433175769 instance=ExtResource("3_floor_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+
+[node name="Floor3" parent="Ground" unique_id=1020230898 instance=ExtResource("3_floor_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)
+
+[node name="Floor4" parent="Ground" unique_id=1913059347 instance=ExtResource("3_floor_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
+
+[node name="Floor5" parent="Ground" unique_id=996893807 instance=ExtResource("3_floor_4x4")]
+
+[node name="Floor6" parent="Ground" unique_id=79683915 instance=ExtResource("3_floor_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+
+[node name="Floor7" parent="Ground" unique_id=769732570 instance=ExtResource("3_floor_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4)
+
+[node name="Floor8" parent="Ground" unique_id=1606340968 instance=ExtResource("3_floor_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Floor9" parent="Ground" unique_id=1753493702 instance=ExtResource("3_floor_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+
+[node name="Step" parent="Ground" unique_id=835660816 instance=ExtResource("4_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 5)
+
+[node name="Corner" type="GridMap" parent="." unique_id=291700175]
+mesh_library = ExtResource("2_library")
+cell_size = Vector3(1, 1, 1)
+cell_center_x = false
+cell_center_y = false
+cell_center_z = false
+data = {
+"cells": PackedInt32Array(65531, 65530, 5, 65533, 65530, 5, 65535, 65530, 5, 65530, 65531, 1048581, 65530, 65533, 1048581, 65530, 65535, 1048582, 196603, 65530, 5, 196605, 65530, 5, 196607, 65530, 5, 196602, 65531, 1048581, 196602, 65533, 1048581, 196602, 65535, 1048581, 65532, 65532, 2, 65534, 65532, 2, 65532, 65534, 3, 65534, 65534, 4)
+}
+
+[node name="Pieces" type="Node3D" parent="." unique_id=962279401]
+
+[node name="Wall" parent="Pieces" unique_id=646044590 instance=ExtResource("8_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -5)
+
+[node name="Doorway" parent="Pieces" unique_id=1032683968 instance=ExtResource("9_doorway")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -5)
+
+[node name="Platform" parent="Pieces" unique_id=1717857156 instance=ExtResource("5_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2)
+
+[node name="Ramp" parent="Pieces" unique_id=691166303 instance=ExtResource("6_ramp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -2)
+
+[node name="Stairs" parent="Pieces" unique_id=1729927197 instance=ExtResource("7_stairs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2)
+
+[node name="Checkpoint" parent="Pieces" unique_id=1323798663 instance=ExtResource("11_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 2)
+
+[node name="Coin" parent="Pieces" unique_id=1455585308 groups=["coins"] instance=ExtResource("10_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.75, 5)
+
+[node name="CheckpointInRoom" parent="Pieces" unique_id=1018355640 instance=ExtResource("11_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1)
+
+[node name="CoinOnLedge" parent="Pieces" unique_id=1310222709 groups=["coins"] instance=ExtResource("10_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.75, -4)
+
+[node name="CoinAtDoor" parent="Pieces" unique_id=1239517917 groups=["coins"] instance=ExtResource("10_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.75, -1)

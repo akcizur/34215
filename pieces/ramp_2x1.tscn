@@ -1,0 +1,46 @@
+[gd_scene format=4 uid="uid://cuj8n2jdfpvit"]
+
+[ext_resource type="Material" uid="uid://cq16igtf8jd4r" path="res://palette_material.tres" id="1_88emt"]
+
+[sub_resource type="ArrayMesh" id="ramp_2x1_shadow_mesh"]
+_surfaces = [{
+"aabb": AABB(-1, 0, -1, 2, 1, 2),
+"format": 34359742465,
+"index_count": 42,
+"index_data": PackedByteArray("AAABAAIAAgABAAMAAgADAAQAAQAFAAMABgAAAAQAAAAHAAEAAAAGAAgABwAJAAEAAQAJAAUABwAIAAkABgAEAAoABAAFAAoACgAIAAYACgAFAAgA"),
+"name": "palette",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 11,
+"vertex_data": PackedByteArray("AACAvwAAAAAAAIA/AAAAAAAAAD8AAAAAAAAAAAAAAAAAAIA/AACAPwAAAD8AAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIC/AACAvwAAAAAAAIC/AACAvwAAAD8AAAAAAACAvwAAgD8AAIC/AAAAAAAAgD8AAIC/AACAPwAAAAAAAIC/")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ramp_2x1_mesh"]
+resource_name = "prototype_kit_ramp_2x1"
+_surfaces = [{
+"aabb": AABB(-1, 0, -1, 2, 1, 2),
+"attribute_data": PackedByteArray("AABAPgAAQD4AAEA+AABAPgAAQD4AAEA+AABAPgAAQD4AAEA+AABAPgAAQD4AAEA+AABAPgAAQD4AAIA9AABAPgAAgD0AAEA+AACAPQAAQD4AAIA9AABAPgAAgD0AAEA+AACAPQAAQD4AAIA9AABAPgAAoD4AAEA+AACgPgAAQD4AAKA+AABAPgAAoD4AAEA+AACgPgAAQD4AAKA+AABAPgAAoD4AAEA+AACgPgAAQD4AAKA+AABAPgAAoD4AAEA+AADgPgAAQD4AAOA+AABAPgAA4D4AAEA+AADgPgAAQD4="),
+"format": 34359742487,
+"index_count": 42,
+"index_data": PackedByteArray("AAABAAIAAAADAAEAAQAEAAUAAQAFAAYABwAIAAkABwAKAAgACwAJAAwACwAMAA0ADgAPABAAEQASABMAFAAVABYAFAAXABUAGAAZABoAGAAbABkA"),
+"material": ExtResource("1_88emt"),
+"name": "palette",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 28,
+"vertex_data": PackedByteArray("AACAvwAAAAAAAIA/AAAAAAAAAD8AAAAAAAAAAAAAAAAAAIA/AACAvwAAAD8AAAAAAAAAAAAAgD8AAIC/AACAPwAAgD8AAIC/AACAPwAAAD8AAAAAAACAvwAAAD8AAAAAAAAAAAAAgD8AAIC/AAAAAAAAAD8AAAAAAACAvwAAgD8AAIC/AAAAAAAAAAAAAIA/AACAPwAAAD8AAAAAAACAPwAAAAAAAIA/AACAPwAAAAAAAIA/AACAPwAAgD8AAIC/AACAPwAAAAAAAIC/AACAvwAAAAAAAIA/AACAvwAAAAAAAIC/AACAvwAAgD8AAIC/AACAPwAAAAAAAIC/AACAvwAAgD8AAIC/AACAvwAAAAAAAIC/AACAPwAAgD8AAIC/AACAvwAAAAAAAIC/AACAPwAAAAAAAIA/AACAPwAAAAAAAIC/AACAvwAAAAAAAIA//39U1f///z//f1TV////P/9/VNX///8//39U1f///z//f1TV////P/9/VNX///8//39U1f///z//f1TV////P/9/VNX///8//39U1f///z//f1TV////P/9/VNX///8//39U1f///z//f1TV////P////3////+/////f////7////9/////vwAA/3////+/AAD/f////78AAP9/////v/////////+//////////7//////////v/////////+//38AAP///7//fwAA////v/9/AAD///+//38AAP///78=")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ramp_2x1_shadow_mesh")
+
+[sub_resource type="ConvexPolygonShape3D" id="ramp_2x1_shape_0"]
+points = PackedVector3Array(-1, 0, -1, -1, 0, 1, -1, 1, -1, 1, 0, -1, 1, 0, 1, 1, 1, -1)
+
+[node name="ramp_2x1" type="MeshInstance3D" unique_id=1227020908]
+mesh = SubResource("ramp_2x1_mesh")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=785394093]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1822808987]
+shape = SubResource("ramp_2x1_shape_0")

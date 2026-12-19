@@ -1,0 +1,46 @@
+[gd_scene format=4 uid="uid://cqb2fjnekfvu7"]
+
+[ext_resource type="Material" uid="uid://cq16igtf8jd4r" path="res://palette_material.tres" id="1_a8i6i"]
+
+[sub_resource type="ArrayMesh" id="platform_2x2_shadow_mesh"]
+_surfaces = [{
+"aabb": AABB(-1, 0, -1, 2, 1, 2),
+"format": 34359742465,
+"index_count": 78,
+"index_data": PackedByteArray("AAABAAIAAwAAAAIABAAAAAMAAwACAAUABAAGAAAAAAAGAAEABwAGAAQABQACAAgABwADAAkABQAIAAkABwAKAAYACwAKAAcABwAJAAwACwANAAoABgAKAA0ADAANAAsABgANAAEADAAOAA0AAQANAA4ADwAOAAwAAQAOABAADwAQAA4ACQAQAA8ACQAIABAAAgABABAAAgAQAAgA"),
+"name": "palette",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 17,
+"vertex_data": PackedByteArray("AACAvwAAgD8AAIA/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAIA/AACAvwAAAAAAAIA/AACAvwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAvwAAgD8AAAAAAACAvwAAAAAAAIC/AACAPwAAgD8AAIA/AACAPwAAAAAAAIA/AACAvwAAgD8AAIC/AAAAAAAAAAAAAIC/AACAPwAAAAAAAIC/AAAAAAAAgD8AAIC/AACAPwAAgD8AAIC/AACAPwAAAAAAAAAAAACAPwAAgD8AAAAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="platform_2x2_mesh"]
+resource_name = "prototype_kit_platform_2x2"
+_surfaces = [{
+"aabb": AABB(-1, 0, -1, 2, 1, 2),
+"attribute_data": PackedByteArray("AACAPQAAoD4AAIA9AACgPgAAgD0AAKA+AACAPQAAoD4AAIA9AACgPgAAgD0AAKA+AACAPQAAoD4AAEA+AACgPgAAQD4AAKA+AABAPgAAoD4AAEA+AACgPgAAQD4AAKA+AABAPgAAoD4AAEA+AACgPgAA4D4AAKA+AADgPgAAoD4AAOA+AACgPgAA4D4AAKA+AACgPgAAoD4AAKA+AACgPgAAoD4AAKA+AACgPgAAoD4AAOA+AACgPgAA4D4AAKA+AADgPgAAoD4AAOA+AACgPgAA4D4AAKA+AADgPgAAoD4AAOA+AACgPgAA4D4AAKA+AACgPgAAoD4AAKA+AACgPgAAoD4AAKA+AACgPgAAoD4AAOA+AACgPgAA4D4AAKA+AADgPgAAoD4AAOA+AACgPgAAoD4AAKA+AACgPgAAoD4AAKA+AACgPgAAoD4AAKA+AACgPgAAoD4AAKA+AACgPgAAoD4AAKA+AACgPgAAoD4AAOA+AACgPgAA4D4AAKA+AADgPgAAoD4AAOA+AACgPg=="),
+"format": 34359742487,
+"index_count": 78,
+"index_data": PackedByteArray("AAABAAIAAAADAAEAAQAEAAUAAQAFAAYABwAIAAkABwAKAAgACwAJAAwACwAMAA0ADgAPABAADgARAA8AEgATABQAEgAVABMAFgAXABgAFgAZABcAGgAbABwAGgAdABsAHgAfACAAHgAhAB8AIgAjACQAIgAlACMAJgAnACgAJgApACcAKgArACwAKgAtACsALgAvADAALgAxAC8A"),
+"material": ExtResource("1_a8i6i"),
+"name": "palette",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 50,
+"vertex_data": PackedByteArray("AACAvwAAgD8AAIA/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAIA/AACAvwAAgD8AAAAAAAAAAAAAgD8AAIC/AACAPwAAgD8AAIC/AACAPwAAgD8AAAAAAACAvwAAgD8AAAAAAAAAAAAAgD8AAIC/AAAAAAAAgD8AAAAAAACAvwAAgD8AAIC/AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAACAPwAAgD8AAIA/AACAvwAAAAAAAIC/AACAPwAAAAAAAIA/AACAPwAAAAAAAIC/AACAvwAAAAAAAIA/AACAvwAAAAAAAIA/AAAAAAAAgD8AAIA/AAAAAAAAAAAAAIA/AACAvwAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AACAPwAAAAAAAIA/AAAAAAAAgD8AAIA/AACAPwAAAAAAAIC/AAAAAAAAgD8AAIC/AAAAAAAAAAAAAIC/AACAPwAAgD8AAIC/AAAAAAAAAAAAAIC/AACAvwAAgD8AAIC/AACAvwAAAAAAAIC/AAAAAAAAgD8AAIC/AACAPwAAAAAAAIA/AACAPwAAgD8AAAAAAACAPwAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAAAAAAAAAAACAPwAAgD8AAIC/AACAPwAAAAAAAIC/AACAPwAAgD8AAAAAAACAvwAAAAAAAIC/AACAvwAAgD8AAAAAAACAvwAAAAAAAAAAAACAvwAAgD8AAIC/AACAvwAAAAAAAAAAAACAvwAAgD8AAIA/AACAvwAAAAAAAIA/AACAvwAAgD8AAAAA/3///////7//f///////v/9///////+//3///////7//f///////v/9///////+//3///////7//f///////v/9///////+//3///////7//f///////v/9///////+//3///////7//f///////v/9/AAD///+//38AAP///7//fwAA////v/9/AAD///+//3//f////z//f/9/////P/9//3////8//3//f////z//f/9/////P/9//3////8//3//f////z//f/9/////P/////////+//////////7//////////v/////////+//////////7//////////v/////////+//////////7////9/////v////3////+/////f////7////9/////v////3////+/////f////7////9/////v////3////+/AAD/f////78AAP9/////vwAA/3////+/AAD/f////78AAP9/////vwAA/3////+/AAD/f////78AAP9/////vw==")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("platform_2x2_shadow_mesh")
+
+[sub_resource type="ConvexPolygonShape3D" id="platform_2x2_shape_0"]
+points = PackedVector3Array(-1, 0, -1, -1, 0, 1, -1, 1, -1, 1, 0, -1, -1, 1, 1, 1, 0, 1, 1, 1, -1, 1, 1, 1)
+
+[node name="platform_2x2" type="MeshInstance3D" unique_id=1022719625]
+mesh = SubResource("platform_2x2_mesh")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1124724071]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1040312680]
+shape = SubResource("platform_2x2_shape_0")

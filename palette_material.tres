@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cq16igtf8jd4r"]
+
+[ext_resource type="Texture2D" uid="uid://b57yvk0pvqj" path="res://palette.png" id="1_palette"]
+
+[resource]
+resource_name = "palette"
+albedo_texture = ExtResource("1_palette")
+roughness = 0.9
+texture_filter = 0

@@ -1,0 +1,46 @@
+[gd_scene format=4 uid="uid://c6dkn0e005t6m"]
+
+[ext_resource type="Material" uid="uid://cq16igtf8jd4r" path="res://palette_material.tres" id="1_mvhd2"]
+
+[sub_resource type="ArrayMesh" id="wall_2x2_shadow_mesh"]
+_surfaces = [{
+"aabb": AABB(-1, 0, 0, 2, 2, 0.2),
+"format": 34359742465,
+"index_count": 90,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAADAAAABQABAAMABQADAAQABgAFAAQABwAFAAYABgAEAAgABAAAAAkACAAEAAkACQAAAAIACAAJAAoABwALAAUACwABAAUACAAMAAcADAALAAcACAAKAAwACgAJAA0ACQACAA0ACgANAA4ADgAPAAwADAAPAAsADgANAA8ADQACABAADQAQAA8AAgARABAADwAQABEADwARAAsAAgABABEACwARAAEA"),
+"name": "palette",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("AACAvwAAAEDNzEw+AAAAAAAAAEAAAAAAAAAAAAAAAEDNzEw+AACAvwAAAEAAAAAAAACAvwAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAgD/NzEw+AACAvwAAAADNzEw+AACAPwAAgD8AAAAAAACAPwAAAADNzEw+AAAAAAAAgD/NzEw+AAAAAAAAAADNzEw+AACAPwAAgD/NzEw+AACAPwAAAEDNzEw+AACAPwAAAEAAAAAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="wall_2x2_mesh"]
+resource_name = "prototype_kit_wall_2x2"
+_surfaces = [{
+"aabb": AABB(-1, 0, 0, 2, 2, 0.2),
+"attribute_data": PackedByteArray("AAAwPwAAED8AADA/AAAQPwAAMD8AABA/AAAwPwAAED8AADA/AAAQPwAAMD8AABA/AABQPwAAED8AAFA/AAAQPwAAUD8AABA/AABQPwAAED8AAOA+AAAQPwAA4D4AABA/AADgPgAAED8AAOA+AAAQPwAA4D4AABA/AADgPgAAED8AAOA+AAAQPwAAoD4AABA/AACgPgAAED8AAKA+AAAQPwAAoD4AABA/AACgPgAAED8AAKA+AAAQPwAAoD4AABA/AACgPgAAED8AAKA+AAAQPwAAoD4AABA/AACgPgAAED8AAKA+AAAQPwAAoD4AABA/AACgPgAAED8AAOA+AAAQPwAA4D4AABA/AADgPgAAED8AAOA+AAAQPwAA4D4AABA/AADgPgAAED8AAOA+AAAQPwAAMD8AABA/AAAwPwAAED8AADA/AAAQPwAAMD8AABA/AAAwPwAAED8AADA/AAAQPwAAMD8AABA/AAAwPwAAED8AADA/AAAQPwAAMD8AABA/AAAwPwAAED8AADA/AAAQPw=="),
+"format": 34359742487,
+"index_count": 90,
+"index_data": PackedByteArray("AAABAAIAAAADAAEAAgABAAQAAgAEAAUABgAHAAgABgAJAAcACgALAAwACgANAAsACwAOAA8ACwAPABAAEQASABMAEQAUABIAFQATABYAFQAWABcAGAAZABoAGAAbABkAGQAcAB0AGQAdAB4AHwAgACEAHwAiACAAIwAhACQAIwAkACUAJgAnACgAJgApACcAKQAqACcAKQArACoALAAtAC4ALAAvAC0ALwAwAC0ALwAxADAA"),
+"material": ExtResource("1_mvhd2"),
+"name": "palette",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 50,
+"vertex_data": PackedByteArray("AACAvwAAAEDNzEw+AAAAAAAAAEAAAAAAAAAAAAAAAEDNzEw+AACAvwAAAEAAAAAAAACAPwAAAEAAAAAAAACAPwAAAEDNzEw+AACAvwAAAAAAAAAAAACAPwAAAADNzEw+AACAPwAAAAAAAAAAAACAvwAAAADNzEw+AACAvwAAAADNzEw+AAAAAAAAgD/NzEw+AAAAAAAAAADNzEw+AACAvwAAgD/NzEw+AAAAAAAAAEDNzEw+AACAPwAAAEDNzEw+AACAPwAAgD/NzEw+AACAvwAAgD/NzEw+AAAAAAAAAEDNzEw+AAAAAAAAgD/NzEw+AACAvwAAAEDNzEw+AAAAAAAAAADNzEw+AACAPwAAgD/NzEw+AACAPwAAAADNzEw+AACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAAEAAAAAAAACAvwAAAEAAAAAAAACAvwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAEAAAAAAAAAAAAAAgD8AAAAAAACAPwAAAEAAAAAAAAAAAAAAAAAAAAAAAACAvwAAgD8AAAAAAACAvwAAAAAAAAAAAACAPwAAAADNzEw+AACAPwAAgD8AAAAAAACAPwAAAAAAAAAAAACAPwAAgD/NzEw+AACAPwAAAEAAAAAAAACAPwAAAEDNzEw+AACAvwAAAAAAAAAAAACAvwAAgD/NzEw+AACAvwAAAADNzEw+AACAvwAAgD8AAAAAAACAvwAAAEDNzEw+AACAvwAAAEAAAAAA/3///////7//f///////v/9///////+//3///////7//f///////v/9///////+//38AAP///7//fwAA////v/9/AAD///+//38AAP///7//f/9/////P/9//3////8//3//f////z//f/9/////P/9//3////8//3//f////z//f/9/////P/9//3////8//3//f////z//f/9/////P/9//3////8//3//f////z//f/9/////P/9//3////8//////////7//////////v/////////+//////////7//////////v/////////+//////////7//////////v/////////+//////////7//////////v/////////+//////////7//////////v////3////+/////f////7////9/////v////3////+/////f////7////9/////vwAA/3////+/AAD/f////78AAP9/////vwAA/3////+/AAD/f////78AAP9/////vw==")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("wall_2x2_shadow_mesh")
+
+[sub_resource type="ConvexPolygonShape3D" id="wall_2x2_shape_0"]
+points = PackedVector3Array(1, 2, 0.2, 1, 0, 0.2, 1, 2, 0, -1, 2, 0.2, 1, 0, 0, -1, 0, 0.2, -1, 2, 0, -1, 0, 0)
+
+[node name="wall_2x2" type="MeshInstance3D" unique_id=1476230584]
+mesh = SubResource("wall_2x2_mesh")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1369075824]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=889740036]
+shape = SubResource("wall_2x2_shape_0")
