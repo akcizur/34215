@@ -1,41 +1,34 @@
-# Local Mixamo character asset
+# Mixamo character — project asset
 
-The controller looks for:
+The Mixamo character is included directly in this Godot project:
+
+    assets/characters/mixamo_base.glb
+
+Godot loads it at runtime as:
 
     res://assets/characters/mixamo_base.glb
 
-This binary is deliberately **not tracked by Git**. The project repository contains the importer and runtime integration, not the standalone Mixamo source file.
+The committed model is the exact GLB reconstructed from the user-supplied `models.zip`: 2,849,736 bytes, GLB 2.0, SHA-256 `f9e8063df4c058ce4ce5c68cb0fe3d264f5a61aeb72bf00a84f051806a9e9a08`.
 
-## Import from models.zip or metadata.zip
+## Included skeleton and animations
 
-Run PowerShell 7 from the repository root:
+- 65-bone `mixamorig` skeleton
+- `idle`
+- `walking`
+- `running`
+- `kick`
+- `knock_down`
+- `get_up`
 
-    pwsh -ExecutionPolicy Bypass -File .\tools\import_mixamo_character.ps1 -ArchivePath "C:\path\to\models.zip" -GodotExecutable "C:\Godot\Godot_v4.7.2-stable_win64.exe"
+The player controller creates the AnimationTree at runtime. Locomotion uses a 1D Idle/Walk/Run blendspace. Kick, Knockdown and GetUp are one-shot states. Optional Jump/Fall/Landing clips are picked up automatically if added to a later compatible model.
 
-The importer accepts the compact `models/` archive layout from `models.zip`, plus `public/assets/models/` or `dist/assets/models/` from `metadata.zip`. It reconstructs the three split GLB parts, validates the GLB 2.0 header, required animation names, exact byte size and SHA-256, then writes the local file into this folder.
+## Asset use
 
-When Godot is available, the importer also runs a headless resource import followed by `tests/character_animation_smoke.gd`. That test checks the actual imported Skeleton3D, Hips and Head bones, all six clips, the AnimationTree state machine and audio-free player. Without Godot, the importer still validates the GLB and prints the command needed to run the runtime test later.
+The GLB is referenced by the player controller and is part of the 34215 game project. Do not copy, sell, publish or redistribute it as a separate model or animation pack.
 
-The imported model contains a 65-bone `mixamorig` skeleton and six native clips:
-
-- idle
-- walking
-- running
-- kick
-- knock_down
-- get_up
-
-The model yaw, scale and vertical offset can be adjusted in the Player Inspector through `mixamo_model_yaw_offset_degrees`, `mixamo_model_scale` and `mixamo_model_vertical_offset`.
-
-## Licensing and repository policy
-
-Mixamo characters and animations may be used in video games under Adobe's Mixamo FAQ. Adobe's Content Files terms nevertheless restrict distributing the raw Content Files on a standalone basis; distribution is tied to the End Use into which they are embedded. For that reason this raw GLB remains local and is excluded from Git.
+Adobe's current terms allow Content Files to be modified and distributed only in connection with the End Use into which they are embedded; standalone distribution outside that End Use is prohibited. Mixamo's FAQ explicitly lists video games as an allowed project type.
 
 - https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
-- https://www.adobe.com/legal/terms.html (section 3.6)
+- https://www.adobe.com/legal/terms.html#3-6-content-files
 
-The game can still run without the local GLB: the procedural fallback mannequin remains enabled.
-
-## The separately supplied UAL2 archive
-
-Universal Animation Library 2 [Standard].zip is a separate Quaternius/UAL2 rig with 43 clips and a CC0 1.0 license. Its bone names/rest pose are not the same as the Mixamo skeleton. The current Mixamo controller does not directly apply those clips to the Mixamo model; doing so requires a proper humanoid retarget setup and rest-pose verification. The six native Mixamo clips above are the active character set.
+The optional `tools/import_mixamo_character.ps1` script can reconstruct the identical binary from the original split ZIPs and verify the checksum. It is not required for normal project use.

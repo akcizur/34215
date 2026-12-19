@@ -343,7 +343,7 @@ func _build_mixamo_animation_tree() -> void:
 		var clip_name: StringName = one_shot_clips[state_name]
 		if clip_name == &"":
 			continue
-		var loops := state_name == "fall"
+		var loops: bool = String(state_name) == "fall"
 		state_machine.add_node(
 			StringName(state_name),
 			_make_animation_node(clip_name, loops),

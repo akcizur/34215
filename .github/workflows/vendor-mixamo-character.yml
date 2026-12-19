@@ -1,0 +1,61 @@
+name: Vendor Mixamo character into game project
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/vendor-mixamo-character.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-project-character:
+    name: Import, verify and commit the Mixamo project asset
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+
+      - name: Install Godot 4.7.2
+        uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # setup-godot v2.4.3
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Download the exact verified Mixamo GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/characters
+          curl --fail --location --retry 4 --retry-all-errors \
+            https://raw.githubusercontent.com/lukky-nl/third_person_controller_assets/bd1019692ed316e88246fbcdaffd2a520d714276/models/mixamo_base.glb \
+            --output assets/characters/mixamo_base.glb
+
+          test "$(stat -c '%s' assets/characters/mixamo_base.glb)" = "2849736"
+          echo "f9e8063df4c058ce4ce5c68cb0fe3d264f5a61aeb72bf00a84f051806a9e9a08  assets/characters/mixamo_base.glb" | sha256sum --check
+          test "$(git hash-object assets/characters/mixamo_base.glb)" = "ddf78c67787705d97b511f3e1bcc13145dbf4d15"
+
+      - name: Import Godot resources
+        run: godot --headless --editor --path . --import --quit
+
+      - name: Verify the real Mixamo model, skeleton and animations
+        run: timeout 60s godot --headless --path . --script res://tests/character_animation_smoke.gd
+
+      - name: Commit the model as a game project resource
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/characters/mixamo_base.glb
+          if git diff --cached --quiet; then
+            echo "The verified Mixamo GLB is already present."
+            exit 0
+          fi
+          git commit -m "Add Mixamo character as a game project asset"
+          git push

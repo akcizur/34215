@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="34215 — 1515Third Person RPG"
+config/name="34215 — Third Person RPG"
 config/description="Audio-free third-person movement sandbox with main menu, pause menu and configurable camera."
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
