@@ -288,14 +288,18 @@ func _build_mixamo_animation_tree() -> void:
 	locomotion.max_space = running_speed
 	locomotion.snap = 0.01
 	locomotion.blend_mode = AnimationNodeBlendSpace1D.BLEND_MODE_INTERPOLATED
-	locomotion.add_blend_point(_make_animation_node(idle_clip, true), 0.0)
+	locomotion.add_blend_point(_make_animation_node(idle_clip, true), 0.0, -1, &"idle")
 	locomotion.add_blend_point(
 		_make_animation_node(_animation_clip_by_state["walking"], true),
-		minf(walking_speed, running_speed * 0.75)
+		minf(walking_speed, running_speed * 0.75),
+		-1,
+		&"walking"
 	)
 	locomotion.add_blend_point(
 		_make_animation_node(_animation_clip_by_state["running"], true),
-		running_speed
+		running_speed,
+		-1,
+		&"running"
 	)
 
 	var state_machine := AnimationNodeStateMachine.new()
@@ -331,6 +335,7 @@ func _build_mixamo_animation_tree() -> void:
 			var transition := AnimationNodeStateMachineTransition.new()
 			transition.xfade_time = animation_blend_time
 			transition.switch_mode = AnimationNodeStateMachineTransition.SWITCH_MODE_IMMEDIATE
+			transition.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_ENABLED
 			state_machine.add_transition(from_state, to_state, transition)
 
 	_animation_tree = AnimationTree.new()
