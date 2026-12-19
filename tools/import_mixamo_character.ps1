@@ -50,10 +50,15 @@ try {
         # Prefer the production public copy, then use dist as a fallback.
         $publicPath = "public/assets/models/$suffix"
         $distPath = "dist/assets/models/$suffix"
+        $modelsPath = "models/$suffix"
         $entry = $archive.GetEntry($publicPath)
 
         if ($null -eq $entry) {
             $entry = $archive.GetEntry($distPath)
+        }
+
+        if ($null -eq $entry) {
+            $entry = $archive.GetEntry($modelsPath)
         }
 
         if ($null -eq $entry) {
