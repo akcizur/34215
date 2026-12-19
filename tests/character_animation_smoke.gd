@@ -122,6 +122,10 @@ func _test_animation_tree_runtime(player: Node) -> bool:
 
 
 func _test_animation_tree_playback(player: Node) -> bool:
+	# Keep the locomotion controller from overwriting states while this test
+	# drives AnimationNodeStateMachinePlayback directly.
+	player.set_physics_process(false)
+
 	var animation_tree := player.get("_animation_tree") as AnimationTree
 	if animation_tree == null or not animation_tree.active:
 		_fail("AnimationTree is missing or inactive.")
