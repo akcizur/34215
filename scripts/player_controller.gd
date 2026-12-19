@@ -70,6 +70,7 @@ enum LocomotionState {
 @export_range(0.1, 2.0, 0.05) var get_up_duration: float = 0.9
 @export_range(0.0, 360.0, 1.0) var mixamo_model_yaw_offset_degrees: float = 180.0
 @export var mixamo_model_vertical_offset: float = 0.0
+@export var mixamo_model_scale: Vector3 = Vector3.ONE
 
 @export_group("Camera Mount")
 @export var camera_mount_height: float = 1.377
@@ -121,7 +122,18 @@ func _ready() -> void:
 
 	_load_mixamo_character()
 	_find_animation_player()
-	procedural_rig.visible = not _mixamo_model_loaded
+
+	var mixamo_runtime_ready := (
+		_mixamo_model_loaded
+		and _animation_tree != null
+		and _animation_tree.active
+	)
+	procedural_rig.visible = not mixamo_runtime_ready
+	if _mixamo_model_loaded and not mixamo_runtime_ready:
+		if _mixamo_character != null:
+			_mixamo_character.visible = false
+		push_warning("Mixamo animation runtime could not be initialized. Using the procedural fallback.")
+
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_set_locomotion_state(LocomotionState.IDLE)
 
@@ -211,6 +223,7 @@ func _load_mixamo_character() -> void:
 	model_pivot.name = "MixamoCharacterPivot"
 	model_pivot.position.y = mixamo_model_vertical_offset
 	model_pivot.rotation_degrees.y = mixamo_model_yaw_offset_degrees
+	model_pivot.scale = mixamo_model_scale
 	visual_root.add_child(model_pivot)
 
 	imported_root.name = "MixamoBase"
@@ -330,9 +343,10 @@ func _build_mixamo_animation_tree() -> void:
 		var clip_name: StringName = one_shot_clips[state_name]
 		if clip_name == &"":
 			continue
+		var loops := state_name == "fall"
 		state_machine.add_node(
 			StringName(state_name),
-			_make_animation_node(clip_name, false),
+			_make_animation_node(clip_name, loops),
 			graph_positions[state_name]
 		)
 		state_names.append(StringName(state_name))
@@ -352,6 +366,7 @@ func _build_mixamo_animation_tree() -> void:
 	_animation_tree.tree_root = state_machine
 	add_child(_animation_tree)
 	_animation_tree.anim_player = _animation_tree.get_path_to(_animation_player)
+	_animation_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	_animation_tree.active = true
 
 	_animation_states[&"locomotion"] = true

@@ -4,7 +4,9 @@ param(
     [ValidateNotNullOrEmpty()]
     [string] $ArchivePath,
 
-    [string] $OutputPath
+    [string] $OutputPath,
+
+    [string] $GodotExecutable = "godot"
 )
 
 $ErrorActionPreference = "Stop"
@@ -50,10 +52,15 @@ try {
         # Prefer the production public copy, then use dist as a fallback.
         $publicPath = "public/assets/models/$suffix"
         $distPath = "dist/assets/models/$suffix"
+        $modelsPath = "models/$suffix"
         $entry = $archive.GetEntry($publicPath)
 
         if ($null -eq $entry) {
             $entry = $archive.GetEntry($distPath)
+        }
+
+        if ($null -eq $entry) {
+            $entry = $archive.GetEntry($modelsPath)
         }
 
         if ($null -eq $entry) {
@@ -143,3 +150,24 @@ Write-Host "SHA-256:      $actualSha256"
 Write-Host "Animations:   $($animationNames -join ', ')"
 Write-Host ""
 Write-Host "The GLB is local-only and is ignored by Git. Do not commit or distribute it as a standalone asset."
+Write-Host ""
+
+$godotCommand = Get-Command -Name $GodotExecutable -ErrorAction SilentlyContinue
+if ($null -ne $godotCommand) {
+    $godotPath = $godotCommand.Source
+    Write-Host "Running Godot resource import..." -ForegroundColor Cyan
+    & $godotPath --headless --editor --path $repoRoot --import --quit
+    if ($LASTEXITCODE -ne 0) {
+        throw "Godot resource import failed with exit code $LASTEXITCODE."
+    }
+
+    Write-Host "Running real Mixamo character / AnimationTree smoke test..." -ForegroundColor Cyan
+    & $godotPath --headless --path $repoRoot --script "res://tests/character_animation_smoke.gd"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Godot Mixamo animation smoke test failed with exit code $LASTEXITCODE."
+    }
+}
+else {
+    Write-Warning "Godot executable '$GodotExecutable' was not found. The GLB is verified, but the Godot runtime test has not been run."
+    Write-Host "Open the project in Godot 4.7.2+ and run: godot --headless --path . --script res://tests/character_animation_smoke.gd"
+}
