@@ -44,6 +44,19 @@ The game captures the mouse on start. Press Esc to release it; click the game wi
 | Camera spring length | 1.236 m |
 | Camera FOV | 70° / 78° sprint |
 
+### Camera presets
+
+The Inspector exposes four camera layouts from the reference specification:
+
+| Preset | Mount height | Shoulder offset | Arm length |
+| --- | ---: | ---: | ---: |
+| Shoulder | 1.377 m | (0.358, 0.482) | 1.236 m |
+| Close combat | 1.44 m | (0.46, 0.24) | 0.95 m |
+| Wide chase | 1.5 m | (0, 0.65) | 2.35 m |
+| Isometric | 1.75 m | (0, 2.1) | 3.3 m |
+
+Set **Use Custom Camera Settings** to keep manually entered mount, offset and arm values instead of applying the selected preset.
+
 ### Included systems
 
 - Camera-relative movement, acceleration, deceleration and air control.
