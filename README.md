@@ -88,7 +88,7 @@ The supplied Mixamo model contains a 65-bone `mixamorig` skeleton and six native
 The Mixamo GLB is **not committed to the public repository**. Adobe permits using Mixamo characters and animations in video games, but its Content Files terms restrict standalone redistribution. Run the local importer against either the original `metadata.zip` or the new `models.zip` upload:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\\tools\\import_mixamo_character.ps1 -ArchivePath "C:\\path\\to\\metadata.zip"
+pwsh -ExecutionPolicy Bypass -File .\\tools\\import_mixamo_character.ps1 -ArchivePath "C:\\path\\to\\models.zip"
 ```
 
 The importer accepts `public/assets/models/`, `dist/assets/models/` or the compact `models/` archive layout, reconstructs the three chunks, verifies the GLB 2.0 container, required clip names, byte size and SHA-256, then writes the local file under `assets/characters/`. The binary is excluded by `.gitignore`. The procedural fallback remains available when the GLB is absent. See [assets/characters/README.md](assets/characters/README.md) for details.
