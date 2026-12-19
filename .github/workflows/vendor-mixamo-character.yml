@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - ".github/workflows/vendor-mixamo-character.yml"
+      - "tests/character_animation_smoke.gd"
+      - "scripts/player_controller.gd"
   workflow_dispatch:
 
 permissions:
