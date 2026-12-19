@@ -152,30 +152,25 @@ func _test_animation_tree_playback(player: Node) -> bool:
 		return false
 
 	playback.travel(&"kick")
-	await _wait_animation_frames(24)
+	await create_timer(0.35).timeout
 	if playback.get_current_node() != &"kick":
 		_fail("Kick animation state transition failed. Current state: " + String(playback.get_current_node()))
 		return false
 
 	playback.travel(&"get_up")
-	await _wait_animation_frames(24)
+	await create_timer(0.35).timeout
 	if playback.get_current_node() != &"get_up":
 		_fail("Get-up animation state transition failed. Current state: " + String(playback.get_current_node()))
 		return false
 
 	playback.travel(&"knock_down")
-	await _wait_animation_frames(24)
+	await create_timer(0.35).timeout
 	if playback.get_current_node() != &"knock_down":
 		_fail("Knockdown animation state transition failed. Current state: " + String(playback.get_current_node()))
 		return false
 
 	print("PASS: AnimationTree blendspace and one-shot state transitions.")
 	return true
-
-
-func _wait_animation_frames(frame_count: int) -> void:
-	for frame_index in range(frame_count):
-		await process_frame
 
 
 func _fail(message: String) -> void:
