@@ -46,17 +46,32 @@ $parts = [System.Collections.Generic.List[byte[]]]::new()
 
 try {
     foreach ($suffix in $partSuffixes) {
-        $matches = @(
-            $archive.Entries | Where-Object {
-                $_.FullName.EndsWith($suffix, [System.StringComparison]::OrdinalIgnoreCase)
-            }
-        )
+        # The supplied archive has matching public/ and dist/ copies.
+        # Prefer the production public copy, then use dist as a fallback.
+        $publicPath = "public/assets/models/$suffix"
+        $distPath = "dist/assets/models/$suffix"
+        $entry = $archive.GetEntry($publicPath)
 
-        if ($matches.Count -ne 1) {
-            throw "Expected exactly one ZIP entry ending in '$suffix'; found $($matches.Count). The supplied archive may not be the original metadata.zip."
+        if ($null -eq $entry) {
+            $entry = $archive.GetEntry($distPath)
         }
 
-        $entryStream = $matches[0].Open()
+        if ($null -eq $entry) {
+            $matchingEntries = @(
+                $archive.Entries | Where-Object {
+                    $_.FullName.EndsWith("/$suffix", [System.StringComparison]::OrdinalIgnoreCase) -or
+                    $_.FullName.Equals($suffix, [System.StringComparison]::OrdinalIgnoreCase)
+                }
+            )
+
+            if ($matchingEntries.Count -ne 1) {
+                throw "Could not resolve a unique ZIP entry for $suffix; found $($matchingEntries.Count)."
+            }
+
+            $entry = $matchingEntries[0]
+        }
+
+        $entryStream = $entry.Open()
         $memoryStream = [System.IO.MemoryStream]::new()
         try {
             $entryStream.CopyTo($memoryStream)
