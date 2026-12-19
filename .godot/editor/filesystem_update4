@@ -1,11 +1,1 @@
-res://pieces/floor_4x4.tscn
-res://pieces/floor_2x2.tscn
-res://pieces/platform_2x2.tscn
-res://pieces/ramp_2x1.tscn
-res://pieces/stairs_2x1.tscn
-res://pieces/wall_2x2.tscn
-res://pieces/doorway_2x2.tscn
-res://pieces/coin.tscn
-res://pieces/checkpoint.tscn
-res://prototype_kit_library.tres
-res://demo.tscn
+res://scenes/game.tscn

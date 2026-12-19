@@ -1,11 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://t3vy2x35mbas"]
 
-[ext_resource type="PackedScene" path="res://pieces/floor_4x4.tscn" id="1_floor"]
-[ext_resource type="PackedScene" path="res://pieces/platform_2x2.tscn" id="2_platform"]
-[ext_resource type="PackedScene" path="res://pieces/ramp_2x1.tscn" id="3_ramp"]
-[ext_resource type="PackedScene" path="res://pieces/stairs_2x1.tscn" id="4_stairs"]
-[ext_resource type="PackedScene" path="res://pieces/coin.tscn" id="5_coin"]
-[ext_resource type="PackedScene" path="res://pieces/checkpoint.tscn" id="6_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://c83s4q8kwupn3" path="res://pieces/floor_4x4.tscn" id="1_floor"]
+[ext_resource type="PackedScene" uid="uid://cqb2fjnekfvu7" path="res://pieces/platform_2x2.tscn" id="2_platform"]
+[ext_resource type="PackedScene" uid="uid://cuj8n2jdfpvit" path="res://pieces/ramp_2x1.tscn" id="3_ramp"]
+[ext_resource type="PackedScene" uid="uid://cg7gqj7chhjw3" path="res://pieces/stairs_2x1.tscn" id="4_stairs"]
+[ext_resource type="PackedScene" uid="uid://do0n2l2cbmeob" path="res://pieces/coin.tscn" id="5_coin"]
+[ext_resource type="PackedScene" uid="uid://ck68tqwcdapgo" path="res://pieces/checkpoint.tscn" id="6_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="7_player"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
@@ -22,109 +22,159 @@ background_mode = 2
 sky = SubResource("Sky")
 tonemap_mode = 2
 
-[node name="Game" type="Node3D"]
+[node name="Game" type="Node3D" unique_id=1932423822]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1892192280]
 environment = SubResource("Environment")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, -32, 0)
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=253427032]
+transform = Transform3D(0.8480481, 0.3938068, -0.35458517, 0, 0.66913056, 0.74314487, 0.52991927, -0.63022256, 0.5674549, 0, 0, 0)
 shadow_enabled = true
 directional_shadow_max_distance = 60.0
 
-[node name="Floor" type="Node3D" parent="."]
+[node name="Floor" type="Node3D" parent="." unique_id=354503102]
 
-[node name="Floor_00" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-8, 0, -8)
+[node name="Floor_00" parent="Floor" unique_id=436770620 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
 
-[node name="Floor_01" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-4, 0, -8)
+[node name="Floor_01" parent="Floor" unique_id=1996390219 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8)
 
-[node name="Floor_02" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(0, 0, -8)
+[node name="Floor_02" parent="Floor" unique_id=151332166 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
 
-[node name="Floor_03" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(4, 0, -8)
+[node name="Floor_03" parent="Floor" unique_id=1842719960 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -8)
 
-[node name="Floor_04" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(8, 0, -8)
+[node name="Floor_04" parent="Floor" unique_id=10466260 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -8)
 
-[node name="Floor_10" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-8, 0, -4)
+[node name="Floor_10" parent="Floor" unique_id=1526385815 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -4)
 
-[node name="Floor_11" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-4, 0, -4)
+[node name="Floor_11" parent="Floor" unique_id=1385045186 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
 
-[node name="Floor_12" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(0, 0, -4)
+[node name="Floor_12" parent="Floor" unique_id=475682150 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
 
-[node name="Floor_13" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(4, 0, -4)
+[node name="Floor_13" parent="Floor" unique_id=912489513 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)
 
-[node name="Floor_14" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(8, 0, -4)
+[node name="Floor_14" parent="Floor" unique_id=1046540497 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4)
 
-[node name="Floor_20" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-8, 0, 0)
+[node name="Floor_20" parent="Floor" unique_id=1562549079 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 0)
 
-[node name="Floor_21" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-4, 0, 0)
+[node name="Floor_21" parent="Floor" unique_id=334617434 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
 
-[node name="Floor_22" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(0, 0, 0)
+[node name="Floor_22" parent="Floor" unique_id=1001063133 instance=ExtResource("1_floor")]
 
-[node name="Floor_23" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(4, 0, 0)
+[node name="Floor_23" parent="Floor" unique_id=974888631 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
 
-[node name="Floor_24" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(8, 0, 0)
+[node name="Floor_24" parent="Floor" unique_id=138234742 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
 
-[node name="Floor_30" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-8, 0, 4)
+[node name="Floor_30" parent="Floor" unique_id=1818420532 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 4)
 
-[node name="Floor_31" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-4, 0, 4)
+[node name="Floor_31" parent="Floor" unique_id=2105336046 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4)
 
-[node name="Floor_32" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(0, 0, 4)
+[node name="Floor_32" parent="Floor" unique_id=241420716 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 
-[node name="Floor_33" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(4, 0, 4)
+[node name="Floor_33" parent="Floor" unique_id=598181529 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
 
-[node name="Floor_34" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(8, 0, 4)
+[node name="Floor_34" parent="Floor" unique_id=1240542370 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
 
-[node name="Floor_40" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-8, 0, 8)
+[node name="Floor_40" parent="Floor" unique_id=1840002005 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 8)
 
-[node name="Floor_41" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(-4, 0, 8)
+[node name="Floor_41" parent="Floor" unique_id=1277017901 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 8)
 
-[node name="Floor_42" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(0, 0, 8)
+[node name="Floor_42" parent="Floor" unique_id=1610670177 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 
-[node name="Floor_43" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(4, 0, 8)
+[node name="Floor_43" parent="Floor" unique_id=1426980867 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 8)
 
-[node name="Floor_44" parent="Floor" instance=ExtResource("1_floor")]
-position = Vector3(8, 0, 8)
+[node name="Floor_44" parent="Floor" unique_id=841879128 instance=ExtResource("1_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 8)
 
-[node name="TraversalTest" type="Node3D" parent="."]
+[node name="TraversalTest" type="Node3D" parent="." unique_id=1491105579]
 
-[node name="Platform" parent="TraversalTest" instance=ExtResource("2_platform")]
-position = Vector3(-4, 0, -4)
+[node name="Platform" parent="TraversalTest" unique_id=88215009 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -1)
 
-[node name="Ramp" parent="TraversalTest" instance=ExtResource("3_ramp")]
-position = Vector3(0, 0, -5)
+[node name="Platform" parent="TraversalTest/Platform" unique_id=1022719625 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
 
-[node name="Stairs" parent="TraversalTest" instance=ExtResource("4_stairs")]
-position = Vector3(4, 0, -5)
+[node name="Platform" parent="TraversalTest/Platform/Platform" unique_id=1074363706 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
 
-[node name="Checkpoint" parent="TraversalTest" instance=ExtResource("6_checkpoint")]
-position = Vector3(6, 0, 4)
+[node name="Platform" parent="TraversalTest/Platform/Platform/Platform" unique_id=25641392 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
-[node name="Coin" parent="TraversalTest" groups=["coins"] instance=ExtResource("5_coin")]
-position = Vector3(6, 0.75, -4)
+[node name="Platform2" parent="TraversalTest/Platform/Platform/Platform" unique_id=136349874 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 6)
 
-[node name="Player" parent="." instance=ExtResource("7_player")]
-position = Vector3(0, 0, 5)
+[node name="Platform" parent="TraversalTest/Platform/Platform/Platform/Platform2" unique_id=929691826 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="Platform2" parent="TraversalTest/Platform/Platform/Platform/Platform2" unique_id=576790269 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Platform" parent="TraversalTest/Platform/Platform/Platform/Platform2/Platform2" unique_id=225226694 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="Platform" parent="TraversalTest/Platform/Platform/Platform/Platform2/Platform2/Platform" unique_id=1881694643 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, -2)
+
+[node name="Platform2" parent="TraversalTest/Platform" unique_id=17779193 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Platform" parent="TraversalTest/Platform/Platform2" unique_id=714872996 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Platform" parent="TraversalTest/Platform/Platform2/Platform" unique_id=1775084248 instance=ExtResource("2_platform")]
+transform = Transform3D(4.371139e-08, 1, -8.742278e-08, 1, -4.371139e-08, 0, -3.821371e-15, -8.742278e-08, -1, -3, 2, 0)
+
+[node name="Platform2" parent="TraversalTest/Platform/Platform2/Platform" unique_id=1713916618 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Platform" parent="TraversalTest/Platform/Platform2/Platform/Platform2" unique_id=1076265595 instance=ExtResource("2_platform")]
+transform = Transform3D(4.371139e-08, 1, -8.742278e-08, 1, -4.371139e-08, 0, -3.821371e-15, -8.742278e-08, -1, -3, 2, 0)
+
+[node name="Platform2" parent="TraversalTest/Platform/Platform2" unique_id=167718777 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+
+[node name="Platform" parent="TraversalTest/Platform/Platform2/Platform2" unique_id=915652467 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Ramp" parent="TraversalTest" unique_id=2005434147 instance=ExtResource("3_ramp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="Ramp" parent="TraversalTest/Ramp" unique_id=1227020908 instance=ExtResource("3_ramp")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1, 0, 6)
+
+[node name="Ramp" parent="TraversalTest/Ramp/Ramp" unique_id=1940270653 instance=ExtResource("3_ramp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0000002, 0, 5.9604645e-08)
+
+[node name="Stairs" parent="TraversalTest" unique_id=1419751585 instance=ExtResource("4_stairs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -5)
+
+[node name="Checkpoint" parent="TraversalTest" unique_id=683369892 instance=ExtResource("6_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 4)
+
+[node name="Coin" parent="TraversalTest" unique_id=1058840183 groups=["coins"] instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.75, -4)
+
+[node name="Player" parent="." unique_id=119741012 instance=ExtResource("7_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
