@@ -126,6 +126,7 @@ func _show_settings_page() -> void:
 	preset_row.add_child(_row_label("CAMERA PRESET"))
 	var preset := OptionButton.new()
 	preset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.style_option_button(preset)
 	preset.add_item("Shoulder")
 	preset.add_item("Close combat")
 	preset.add_item("Wide chase")
@@ -142,12 +143,14 @@ func _show_settings_page() -> void:
 	sensitivity.step = 0.0001
 	sensitivity.value = float(_settings.get("mouse_sensitivity", 0.0022))
 	sensitivity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.style_slider(sensitivity)
 	sensitivity_row.add_child(sensitivity)
 	content.add_child(sensitivity_row)
 
 	var invert := CheckBox.new()
 	invert.text = "Invert vertical camera"
 	invert.button_pressed = bool(_settings.get("invert_camera_y", false))
+	UI.style_checkbox(invert)
 	content.add_child(invert)
 
 	var actions := HBoxContainer.new()
