@@ -4,6 +4,7 @@ class_name ThirdPersonPlayer
 ## Audio-free by design. Uses move_and_slide(), camera-relative movement and SpringArm collision.
 
 const Settings = preload("res://scripts/game_settings.gd")
+const MIXAMO_MODEL_PATH := "res://assets/characters/mixamo_base.glb"
 
 signal locomotion_state_changed(state: StringName)
 signal jumped
@@ -67,6 +68,8 @@ enum LocomotionState {
 @export_range(0.5, 5.0, 0.1) var run_animation_rate: float = 2.6
 @export_range(0.1, 1.0, 0.05) var kick_duration: float = 0.55
 @export_range(0.1, 2.0, 0.05) var get_up_duration: float = 0.9
+@export_range(0.0, 360.0, 1.0) var mixamo_model_yaw_offset_degrees: float = 180.0
+@export var mixamo_model_vertical_offset: float = 0.0
 
 @export_group("Camera Mount")
 @export var camera_mount_height: float = 1.377
@@ -101,6 +104,12 @@ var _is_knocked_down: bool = false
 var _walk_phase: float = 0.0
 var _wall_impact_cooldown: float = 0.0
 var _animation_player: AnimationPlayer
+var _animation_tree: AnimationTree
+var _animation_playback: AnimationNodeStateMachinePlayback
+var _animation_clip_by_state: Dictionary = {}
+var _animation_states: Dictionary = {}
+var _mixamo_character: Node3D
+var _mixamo_model_loaded: bool = false
 var _spawn_transform: Transform3D
 
 
@@ -110,8 +119,9 @@ func _ready() -> void:
 	_spawn_transform = global_transform
 	apply_user_settings(Settings.load_settings())
 
+	_load_mixamo_character()
 	_find_animation_player()
-	procedural_rig.visible = _animation_player == null
+	procedural_rig.visible = not _mixamo_model_loaded
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_set_locomotion_state(LocomotionState.IDLE)
 
@@ -178,12 +188,197 @@ func _configure_character_body() -> void:
 	safe_margin = 0.001
 
 
+func _load_mixamo_character() -> void:
+	if not ResourceLoader.exists(MIXAMO_MODEL_PATH):
+		push_warning(
+			"Mixamo model not found at %s. Run tools/import_mixamo_character.ps1 " % MIXAMO_MODEL_PATH
+			+ "against your original metadata.zip. Procedural character remains enabled."
+		)
+		return
+
+	var packed_model := ResourceLoader.load(MIXAMO_MODEL_PATH) as PackedScene
+	if packed_model == null:
+		push_error("Mixamo GLB exists but Godot could not import it as a PackedScene.")
+		return
+
+	var imported_root := packed_model.instantiate()
+	if not imported_root is Node3D:
+		imported_root.queue_free()
+		push_error("The imported Mixamo scene root is not a Node3D.")
+		return
+
+	var model_pivot := Node3D.new()
+	model_pivot.name = "MixamoCharacterPivot"
+	model_pivot.position.y = mixamo_model_vertical_offset
+	model_pivot.rotation_degrees.y = mixamo_model_yaw_offset_degrees
+	visual_root.add_child(model_pivot)
+
+	imported_root.name = "MixamoBase"
+	model_pivot.add_child(imported_root)
+	_mixamo_character = model_pivot
+	_mixamo_model_loaded = true
+
+
 func _find_animation_player() -> void:
+	if not _mixamo_model_loaded:
+		return
+
 	var players := find_children("*", "AnimationPlayer", true, false)
-	if players.size() > 0:
-		_animation_player = players[0] as AnimationPlayer
-		if _animation_player != null:
-			_animation_player.animation_finished.connect(_on_animation_finished)
+	if players.is_empty():
+		push_error("Mixamo model loaded, but no AnimationPlayer was imported. Check the GLB import settings.")
+		return
+
+	_animation_player = players[0] as AnimationPlayer
+	if _animation_player == null:
+		push_error("Could not cast the imported Mixamo AnimationPlayer.")
+		return
+
+	_build_mixamo_animation_tree()
+
+
+func _resolve_animation_clip(preferred_name: StringName) -> StringName:
+	if _animation_player == null:
+		return &""
+
+	var target := String(preferred_name).to_lower()
+	for available_name in _animation_player.get_animation_list():
+		var candidate := String(available_name)
+		var normalized := candidate.to_lower()
+		if normalized == target or normalized.ends_with("/" + target) or normalized.ends_with("::" + target):
+			return available_name
+
+	return &""
+
+
+func _make_animation_node(clip_name: StringName, should_loop: bool) -> AnimationNodeAnimation:
+	var clip := _animation_player.get_animation(clip_name)
+	clip.loop_mode = Animation.LOOP_LINEAR if should_loop else Animation.LOOP_NONE
+
+	var node := AnimationNodeAnimation.new()
+	node.animation = clip_name
+	return node
+
+
+func _build_mixamo_animation_tree() -> void:
+	_animation_clip_by_state.clear()
+	_animation_states.clear()
+
+	var idle_clip := _resolve_animation_clip(&"idle")
+	if idle_clip == &"":
+		push_error("Mixamo GLB does not contain the required idle animation.")
+		return
+
+	var walk_clip := _resolve_animation_clip(&"walking")
+	var run_clip := _resolve_animation_clip(&"running")
+	var kick_clip := _resolve_animation_clip(&"kick")
+	var knock_down_clip := _resolve_animation_clip(&"knock_down")
+	var get_up_clip := _resolve_animation_clip(&"get_up")
+
+	_animation_clip_by_state = {
+		"idle": idle_clip,
+		"walking": walk_clip if walk_clip != &"" else idle_clip,
+		"running": run_clip if run_clip != &"" else (walk_clip if walk_clip != &"" else idle_clip),
+		"kick": kick_clip,
+		"knock_down": knock_down_clip,
+		"get_up": get_up_clip
+	}
+
+	var locomotion := AnimationNodeBlendSpace1D.new()
+	locomotion.min_space = 0.0
+	locomotion.max_space = running_speed
+	locomotion.snap = 0.01
+	locomotion.blend_mode = AnimationNodeBlendSpace1D.BLEND_MODE_INTERPOLATED
+	locomotion.add_blend_point(_make_animation_node(idle_clip, true), 0.0)
+	locomotion.add_blend_point(
+		_make_animation_node(_animation_clip_by_state["walking"], true),
+		minf(walking_speed, running_speed * 0.75)
+	)
+	locomotion.add_blend_point(
+		_make_animation_node(_animation_clip_by_state["running"], true),
+		running_speed
+	)
+
+	var state_machine := AnimationNodeStateMachine.new()
+	state_machine.add_node(&"locomotion", locomotion, Vector2(0, 0))
+
+	var state_names: Array[StringName] = [&"locomotion"]
+	var one_shot_clips := {
+		"kick": kick_clip,
+		"knock_down": knock_down_clip,
+		"get_up": get_up_clip
+	}
+	var graph_positions := {
+		"kick": Vector2(260, -110),
+		"knock_down": Vector2(260, 0),
+		"get_up": Vector2(260, 110)
+	}
+
+	for state_name in one_shot_clips.keys():
+		var clip_name: StringName = one_shot_clips[state_name]
+		if clip_name == &"":
+			continue
+		state_machine.add_node(
+			StringName(state_name),
+			_make_animation_node(clip_name, false),
+			graph_positions[state_name]
+		)
+		state_names.append(StringName(state_name))
+
+	for from_state in state_names:
+		for to_state in state_names:
+			if from_state == to_state:
+				continue
+			var transition := AnimationNodeStateMachineTransition.new()
+			transition.xfade_time = animation_blend_time
+			transition.switch_mode = AnimationNodeStateMachineTransition.SWITCH_MODE_IMMEDIATE
+			state_machine.add_transition(from_state, to_state, transition)
+
+	_animation_tree = AnimationTree.new()
+	_animation_tree.name = "MixamoAnimationTree"
+	_animation_tree.tree_root = state_machine
+	add_child(_animation_tree)
+	_animation_tree.anim_player = _animation_tree.get_path_to(_animation_player)
+	_animation_tree.active = true
+
+	_animation_states[&"locomotion"] = true
+	for state_name in state_names:
+		_animation_states[state_name] = true
+
+	_animation_playback = _animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if _animation_playback == null:
+		push_error("Could not create AnimationTree state-machine playback.")
+		_animation_tree.active = false
+		return
+
+	_animation_playback.state_finished.connect(_on_animation_state_finished)
+	_animation_playback.start(&"locomotion")
+	_animation_tree.set("parameters/locomotion/blend_position", 0.0)
+
+
+func _on_animation_state_finished(state_name: StringName) -> void:
+	if state_name == &"get_up" or state_name == &"kick":
+		_action_timer = 0.0
+
+
+func _update_animation_blend() -> void:
+	if _animation_tree == null or not _animation_tree.active:
+		return
+
+	var blend_speed := horizontal_speed
+	if current_state in [
+		LocomotionState.JUMP,
+		LocomotionState.FALL,
+		LocomotionState.LANDING,
+		LocomotionState.KICK,
+		LocomotionState.KNOCKED_DOWN,
+		LocomotionState.GET_UP
+	]:
+		blend_speed = 0.0
+
+	_animation_tree.set(
+		"parameters/locomotion/blend_position",
+		clampf(blend_speed, 0.0, running_speed)
+	)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -278,6 +473,7 @@ func _physics_process(delta: float) -> void:
 
 	horizontal_speed = Vector2(velocity.x, velocity.z).length()
 	_update_locomotion_state()
+	_update_animation_blend()
 	_update_procedural_animation(delta, input_vector)
 
 
@@ -328,8 +524,9 @@ func _start_action(action_state: LocomotionState, animation_name: StringName, fa
 	_action_state = action_state
 	_action_timer = fallback_duration
 	_play_animation(animation_name, false)
-	if _animation_player != null and _animation_player.has_animation(animation_name):
-		var clip := _animation_player.get_animation(animation_name)
+	var clip_name: StringName = _animation_clip_by_state.get(String(animation_name), &"")
+	if _animation_player != null and clip_name != &"" and _animation_player.has_animation(clip_name):
+		var clip := _animation_player.get_animation(clip_name)
 		_action_timer = maxf(clip.length, 0.1)
 
 
@@ -390,49 +587,55 @@ func _state_name(state: LocomotionState) -> StringName:
 
 func _animation_for_state(state: LocomotionState) -> StringName:
 	match state:
-		LocomotionState.IDLE:
-			return &"idle"
-		LocomotionState.WALK:
-			return &"walking"
-		LocomotionState.RUN:
-			return &"running"
 		LocomotionState.KICK:
 			return &"kick"
 		LocomotionState.KNOCKED_DOWN:
 			return &"knock_down"
 		LocomotionState.GET_UP:
 			return &"get_up"
-		LocomotionState.JUMP:
-			return &"jump"
-		LocomotionState.FALL:
-			return &"fall"
-		LocomotionState.LANDING:
-			return &"landing"
-	return &""
+		_:
+			return &"locomotion"
 
 
-func _play_animation(animation_name: StringName, should_loop: bool) -> void:
-	if _animation_player == null or animation_name == &"":
-		return
-	if not _animation_player.has_animation(animation_name):
-		return
-	if _animation_player.current_animation == animation_name and _animation_player.is_playing():
+func _clip_for_animation_state(animation_state: StringName) -> StringName:
+	if animation_state == &"locomotion":
+		if current_state == LocomotionState.RUN:
+			return _animation_clip_by_state.get("running", &"")
+		if current_state == LocomotionState.WALK:
+			return _animation_clip_by_state.get("walking", &"")
+		return _animation_clip_by_state.get("idle", "")
+
+	return _animation_clip_by_state.get(String(animation_state), &"")
+
+
+func _play_animation(animation_state: StringName, should_loop: bool) -> void:
+	if animation_state == &"":
 		return
 
-	var animation := _animation_player.get_animation(animation_name)
+	if _animation_tree != null and _animation_tree.active and _animation_playback != null:
+		if _animation_states.has(animation_state):
+			if _animation_playback.get_current_node() != animation_state:
+				_animation_playback.travel(animation_state)
+		elif _animation_states.has(&"locomotion"):
+			_animation_playback.travel(&"locomotion")
+		return
+
+	if _animation_player == null:
+		return
+
+	var clip_name := _clip_for_animation_state(animation_state)
+	if clip_name == &"" or not _animation_player.has_animation(clip_name):
+		return
+	if _animation_player.current_animation == clip_name and _animation_player.is_playing():
+		return
+
+	var animation := _animation_player.get_animation(clip_name)
 	animation.loop_mode = Animation.LOOP_LINEAR if should_loop else Animation.LOOP_NONE
-	_animation_player.play(animation_name, animation_blend_time)
-
-
-func _on_animation_finished(animation_name: StringName) -> void:
-	if animation_name == &"get_up":
-		_action_timer = 0.0
-	elif animation_name == &"kick":
-		_action_timer = 0.0
+	_animation_player.play(clip_name, animation_blend_time)
 
 
 func _update_procedural_animation(delta: float, input_vector: Vector2) -> void:
-	if _animation_player != null:
+	if _mixamo_model_loaded:
 		return
 
 	var moving := is_on_floor() and horizontal_speed > 0.15 and not _is_knocked_down
