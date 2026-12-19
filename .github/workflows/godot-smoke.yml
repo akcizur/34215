@@ -1,0 +1,39 @@
+name: Godot project smoke tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  headless-smoke:
+    name: Godot 4.7.2 headless import and player smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+
+      - name: Install Godot 4.7.2
+        uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # setup-godot v2.4.3
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Verify engine
+        run: godot --version
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --import --quit
+
+      - name: Smoke test player and silent fallback
+        run: godot --headless --path . --script res://tests/character_animation_smoke.gd
