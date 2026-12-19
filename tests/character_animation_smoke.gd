@@ -66,9 +66,68 @@ func _run_smoke_test() -> void:
 
 		print("PASS: local Mixamo asset is absent; procedural fallback is active.")
 		print("INFO: run tools/import_mixamo_character.ps1 locally to enable the Mixamo character.")
+		if not await _test_animation_tree_runtime(player):
+			return
 
 	print("PASS: player scene is audio-free.")
 	quit(0)
+
+
+func _test_animation_tree_runtime(player: Node) -> bool:
+	var animation_player := AnimationPlayer.new()
+	animation_player.name = "AnimationPlayerSmokeTest"
+
+	var library := AnimationLibrary.new()
+	for clip_name in REQUIRED_CLIPS:
+		var clip := Animation.new()
+		clip.length = 1.0
+		clip.loop_mode = Animation.LOOP_LINEAR if clip_name in ["idle", "walking", "running"] else Animation.LOOP_NONE
+		var add_error := library.add_animation(StringName(clip_name), clip)
+		if add_error != OK:
+			_fail("Could not register synthetic animation clip: " + clip_name)
+			return false
+
+	animation_player.add_animation_library(&"", library)
+	player.add_child(animation_player)
+	player.set("_animation_player", animation_player)
+	player.call("_build_mixamo_animation_tree")
+	await process_frame
+
+	var animation_tree := player.get("_animation_tree") as AnimationTree
+	if animation_tree == null or not animation_tree.active:
+		_fail("Runtime Mixamo AnimationTree could not be built from the six expected clips.")
+		return false
+
+	var playback := animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if playback == null:
+		_fail("AnimationTree did not expose a state-machine playback object.")
+		return false
+
+	playback.start(&"locomotion")
+	await process_frame
+	if playback.get_current_node() != &"locomotion":
+		_fail("Locomotion state did not start.")
+		return false
+
+	animation_tree.set("parameters/locomotion/blend_position", 3.0)
+	if not is_equal_approx(float(animation_tree.get("parameters/locomotion/blend_position")), 3.0):
+		_fail("Locomotion blend position could not be updated.")
+		return false
+
+	playback.travel(&"kick")
+	await process_frame
+	if playback.get_current_node() != &"kick":
+		_fail("Kick animation state transition failed.")
+		return false
+
+	playback.travel(&"get_up")
+	await process_frame
+	if playback.get_current_node() != &"get_up":
+		_fail("Get-up animation state transition failed.")
+		return false
+
+	print("PASS: AnimationTree blendspace and one-shot state transitions.")
+	return true
 
 
 func _fail(message: String) -> void:
