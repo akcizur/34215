@@ -58,7 +58,25 @@ func _run_smoke_test() -> void:
 			_fail("Procedural fallback must be hidden when the Mixamo character is loaded.")
 			return
 
-		print("PASS: Mixamo model, six animation clips and AnimationTree are active.")
+		var skeletons := player.find_children("*", "Skeleton3D", true, false)
+		if skeletons.is_empty():
+			_fail("The Mixamo character did not import a Skeleton3D.")
+			return
+
+		var skeleton := skeletons[0] as Skeleton3D
+		if skeleton.get_bone_count() < 60:
+			_fail("Mixamo skeleton has fewer bones than expected: " + str(skeleton.get_bone_count()))
+			return
+
+		if skeleton.find_bone("mixamorig:Hips") < 0:
+			_fail("Mixamo Hips bone was not found in the imported skeleton.")
+			return
+
+		if skeleton.find_bone("mixamorig:Head") < 0:
+			_fail("Mixamo Head bone was not found in the imported skeleton.")
+			return
+
+		print("PASS: Mixamo model, 65-bone skeleton and six animation clips are active.")
 		if not await _test_animation_tree_playback(player):
 			return
 	else:
