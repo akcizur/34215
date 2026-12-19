@@ -88,10 +88,10 @@ The supplied Mixamo model contains a 65-bone `mixamorig` skeleton and six native
 The Mixamo GLB is **not committed to the public repository**. Adobe permits using Mixamo characters and animations in video games, but its Content Files terms restrict standalone redistribution. Run the local importer against either the original `metadata.zip` or the new `models.zip` upload:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\\tools\\import_mixamo_character.ps1 -ArchivePath "C:\\path\\to\\models.zip"
+pwsh -ExecutionPolicy Bypass -File .\\tools\\import_mixamo_character.ps1 -ArchivePath "C:\\path\\to\\models.zip" -GodotExecutable "C:\\Godot\\Godot_v4.7.2-stable_win64.exe"
 ```
 
-The importer accepts `public/assets/models/`, `dist/assets/models/` or the compact `models/` archive layout, reconstructs the three chunks, verifies the GLB 2.0 container, required clip names, byte size and SHA-256, then writes the local file under `assets/characters/`. The binary is excluded by `.gitignore`. The procedural fallback remains available when the GLB is absent. See [assets/characters/README.md](assets/characters/README.md) for details.
+The importer accepts `public/assets/models/`, `dist/assets/models/` or the compact `models/` archive layout, reconstructs the three chunks, verifies the GLB 2.0 container, required clip names, byte size and SHA-256, then writes the local file under `assets/characters/`. The binary is excluded by `.gitignore`. When Godot is found, the importer also runs a headless asset import and the real Mixamo skeleton / AnimationTree smoke test automatically. The procedural fallback remains available when the GLB is absent. See [assets/characters/README.md](assets/characters/README.md) for details.
 
 The separately uploaded `Universal Animation Library 2 [Standard].zip` contains 43 Quaternius clips on a different 65-bone rig and is CC0 1.0. It is not directly interchangeable with the Mixamo skeleton: BoneMap / SkeletonProfileHumanoid retargeting and rest-pose verification are required before using those clips on this character. The six native Mixamo clips are the active set in this build. Jump / Fall / Landing currently use the idle end of the locomotion blendspace because the supplied Mixamo GLB has no dedicated jump clips.
 
