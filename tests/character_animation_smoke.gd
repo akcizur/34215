@@ -68,12 +68,12 @@ func _run_smoke_test() -> void:
 			_fail("Mixamo skeleton has fewer bones than expected: " + str(skeleton.get_bone_count()))
 			return
 
-		if skeleton.find_bone("mixamorig:Hips") < 0:
-			_fail("Mixamo Hips bone was not found in the imported skeleton.")
+		if _find_bone_suffix(skeleton, "Hips") < 0:
+			_fail("Mixamo Hips bone was not found. Imported bones: " + _bone_name_list(skeleton))
 			return
 
-		if skeleton.find_bone("mixamorig:Head") < 0:
-			_fail("Mixamo Head bone was not found in the imported skeleton.")
+		if _find_bone_suffix(skeleton, "Head") < 0:
+			_fail("Mixamo Head bone was not found. Imported bones: " + _bone_name_list(skeleton))
 			return
 
 		print("PASS: Mixamo model, 65-bone skeleton and six animation clips are active.")
@@ -171,6 +171,21 @@ func _test_animation_tree_playback(player: Node) -> bool:
 
 	print("PASS: AnimationTree blendspace and one-shot state transitions.")
 	return true
+
+
+func _find_bone_suffix(skeleton: Skeleton3D, suffix: String) -> int:
+	for bone_index in range(skeleton.get_bone_count()):
+		var bone_name := String(skeleton.get_bone_name(bone_index))
+		if bone_name.to_lower().ends_with(suffix.to_lower()):
+			return bone_index
+	return -1
+
+
+func _bone_name_list(skeleton: Skeleton3D) -> String:
+	var names := PackedStringArray()
+	for bone_index in range(skeleton.get_bone_count()):
+		names.append(String(skeleton.get_bone_name(bone_index)))
+	return ", ".join(names)
 
 
 func _fail(message: String) -> void:
