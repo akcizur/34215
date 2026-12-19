@@ -163,8 +163,8 @@ func _show_settings_page() -> void:
 		_settings["mouse_sensitivity"] = sensitivity.value
 		_settings["invert_camera_y"] = invert.button_pressed
 		Settings.save_settings(_settings)
-		var player := get_parent().get_node_or_null("Player")
-		if player and player.has_method("apply_user_settings"):
+		var player := get_parent().get_node_or_null("Player") as ThirdPersonPlayer
+		if player != null:
 			player.apply_user_settings(_settings)
 		_show_pause_page()
 	)
@@ -194,7 +194,7 @@ func _build_debug_hud() -> void:
 
 
 func _update_debug_text() -> void:
-	var player := get_parent().get_node_or_null("Player")
+	var player := get_parent().get_node_or_null("Player") as ThirdPersonPlayer
 	if player == null:
 		_debug_label.text = "FPS %d\nPLAYER NOT FOUND" % Engine.get_frames_per_second()
 		return
