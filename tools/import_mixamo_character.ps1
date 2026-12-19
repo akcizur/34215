@@ -149,7 +149,7 @@ Write-Host "Size:         $($bytes.Length.ToString('N0')) bytes"
 Write-Host "SHA-256:      $actualSha256"
 Write-Host "Animations:   $($animationNames -join ', ')"
 Write-Host ""
-Write-Host "The GLB is local-only and is ignored by Git. Do not commit or distribute it as a standalone asset."
+Write-Host "The GLB is a game asset at res://assets/characters/mixamo_base.glb. Keep it embedded in the 34215 End Use; do not redistribute it as a standalone asset."
 Write-Host ""
 
 $godotCommand = Get-Command -Name $GodotExecutable -ErrorAction SilentlyContinue
