@@ -78,6 +78,48 @@ static func make_panel() -> PanelContainer:
 	return panel
 
 
+
+static func style_option_button(button: OptionButton) -> void:
+	button.add_theme_stylebox_override("normal", _pill_style(PANEL, LINE))
+	button.add_theme_stylebox_override("hover", _pill_style(PANEL_HOVER, ACCENT))
+	button.add_theme_stylebox_override("pressed", _pill_style(Color("#252d35"), ACCENT))
+	button.add_theme_stylebox_override("focus", _pill_style(PANEL, ACCENT))
+	button.add_theme_color_override("font_color", TEXT)
+	button.add_theme_color_override("font_hover_color", ACCENT)
+	button.add_theme_font_size_override("font_size", 12)
+
+
+static func style_slider(slider: HSlider) -> void:
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#28313a")
+	track.corner_radius_top_left = 999
+	track.corner_radius_top_right = 999
+	track.corner_radius_bottom_left = 999
+	track.corner_radius_bottom_right = 999
+	track.content_margin_top = 3
+	track.content_margin_bottom = 3
+	slider.add_theme_stylebox_override("slider", track)
+
+	var active := StyleBoxFlat.new()
+	active.bg_color = ACCENT
+	active.corner_radius_top_left = 999
+	active.corner_radius_top_right = 999
+	active.corner_radius_bottom_left = 999
+	active.corner_radius_bottom_right = 999
+	active.content_margin_top = 3
+	active.content_margin_bottom = 3
+	slider.add_theme_stylebox_override("grabber_area", active)
+	slider.add_theme_stylebox_override("grabber_area_highlight", active)
+	slider.custom_minimum_size.y = 24
+
+
+static func style_checkbox(check_box: CheckBox) -> void:
+	check_box.add_theme_color_override("font_color", MUTED)
+	check_box.add_theme_color_override("font_hover_color", TEXT)
+	check_box.add_theme_color_override("font_pressed_color", ACCENT)
+	check_box.add_theme_font_size_override("font_size", 13)
+
+
 static func _pill_style(background: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
