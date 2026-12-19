@@ -1,0 +1,130 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://pieces/floor_4x4.tscn" id="1_floor"]
+[ext_resource type="PackedScene" path="res://pieces/platform_2x2.tscn" id="2_platform"]
+[ext_resource type="PackedScene" path="res://pieces/ramp_2x1.tscn" id="3_ramp"]
+[ext_resource type="PackedScene" path="res://pieces/stairs_2x1.tscn" id="4_stairs"]
+[ext_resource type="PackedScene" path="res://pieces/coin.tscn" id="5_coin"]
+[ext_resource type="PackedScene" path="res://pieces/checkpoint.tscn" id="6_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="7_player"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.28, 0.42, 0.57, 1)
+sky_horizon_color = Color(0.68, 0.73, 0.78, 1)
+ground_bottom_color = Color(0.32, 0.35, 0.38, 1)
+ground_horizon_color = Color(0.68, 0.73, 0.78, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+tonemap_mode = 2
+
+[node name="Game" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Floor" type="Node3D" parent="."]
+
+[node name="Floor_00" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-8, 0, -8)
+
+[node name="Floor_01" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-4, 0, -8)
+
+[node name="Floor_02" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(0, 0, -8)
+
+[node name="Floor_03" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(4, 0, -8)
+
+[node name="Floor_04" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(8, 0, -8)
+
+[node name="Floor_10" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-8, 0, -4)
+
+[node name="Floor_11" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-4, 0, -4)
+
+[node name="Floor_12" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(0, 0, -4)
+
+[node name="Floor_13" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(4, 0, -4)
+
+[node name="Floor_14" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(8, 0, -4)
+
+[node name="Floor_20" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-8, 0, 0)
+
+[node name="Floor_21" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-4, 0, 0)
+
+[node name="Floor_22" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(0, 0, 0)
+
+[node name="Floor_23" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(4, 0, 0)
+
+[node name="Floor_24" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(8, 0, 0)
+
+[node name="Floor_30" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-8, 0, 4)
+
+[node name="Floor_31" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-4, 0, 4)
+
+[node name="Floor_32" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(0, 0, 4)
+
+[node name="Floor_33" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(4, 0, 4)
+
+[node name="Floor_34" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(8, 0, 4)
+
+[node name="Floor_40" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-8, 0, 8)
+
+[node name="Floor_41" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(-4, 0, 8)
+
+[node name="Floor_42" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(0, 0, 8)
+
+[node name="Floor_43" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(4, 0, 8)
+
+[node name="Floor_44" parent="Floor" instance=ExtResource("1_floor")]
+position = Vector3(8, 0, 8)
+
+[node name="TraversalTest" type="Node3D" parent="."]
+
+[node name="Platform" parent="TraversalTest" instance=ExtResource("2_platform")]
+position = Vector3(-4, 0, -4)
+
+[node name="Ramp" parent="TraversalTest" instance=ExtResource("3_ramp")]
+position = Vector3(0, 0, -5)
+
+[node name="Stairs" parent="TraversalTest" instance=ExtResource("4_stairs")]
+position = Vector3(4, 0, -5)
+
+[node name="Checkpoint" parent="TraversalTest" instance=ExtResource("6_checkpoint")]
+position = Vector3(6, 0, 4)
+
+[node name="Coin" parent="TraversalTest" groups=["coins"] instance=ExtResource("5_coin")]
+position = Vector3(6, 0.75, -4)
+
+[node name="Player" parent="." instance=ExtResource("7_player")]
+position = Vector3(0, 0, 5)
