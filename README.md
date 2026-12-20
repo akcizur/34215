@@ -76,9 +76,9 @@ The game captures the mouse after starting a session. Esc opens the pause menu a
 
 Also included: SpringArm collision, mouse and gamepad look, zoom, dynamic sprint FOV, deterministic camera trauma shake, jump buffering, coyote time, locomotion state machine, impact detection and a procedural humanoid fallback rig.
 
-### Mixamo character and animation implementation
+### Mixamo fallback character
 
-The player controller now loads a real Mixamo GLB from `res://assets/characters/mixamo_base.glb` and builds an `AnimationTree` at runtime. The tree uses a 1D locomotion blendspace for Idle / Walk / Run and one-shot states for Kick, Knockdown and GetUp. Cross-fades use the configurable animation blend time.
+`assets/characters/mixamo_base.glb` is the compatibility fallback, not the primary runtime character. `scripts/advanced_player_controller.gd` first loads the UAL1 root-motion humanoid. When UAL1 is unavailable, it falls back to the base controller, which loads this Mixamo GLB and builds its own `AnimationTree`. The Mixamo fallback uses a 1D Idle / Walk / Run blendspace and one-shot Kick, Knockdown and GetUp states.
 
 The supplied Mixamo model contains a 65-bone `mixamorig` skeleton and six native animation clips:
 
@@ -91,7 +91,7 @@ The supplied Mixamo model contains a 65-bone `mixamorig` skeleton and six native
 | `knock_down` | Knockdown pose (K / gamepad B) |
 | `get_up` | Recovery action (G / gamepad Y) |
 
-The verified Mixamo GLB is included directly in the Godot project at `assets/characters/mixamo_base.glb` and loaded from `res://assets/characters/mixamo_base.glb`. It is part of this game's End Use, not distributed as a separate model pack. Adobe permits Mixamo characters and animations in video games; its terms allow Content Files to be distributed only in connection with the End Use and not on a stand-alone basis. The optional local importer can rebuild the same file from either `metadata.zip` or `models.zip`:
+The verified Mixamo GLB is included directly in the Godot project at `assets/characters/mixamo_base.glb`. It is part of this game's End Use, not distributed as a separate model pack. Adobe permits Mixamo characters and animations in video games; its terms allow Content Files to be distributed only in connection with the End Use and not on a stand-alone basis. The optional local importer can rebuild the same file from either `metadata.zip` or `models.zip`:
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File .\\tools\\import_mixamo_character.ps1 -ArchivePath "C:\\path\\to\\models.zip" -GodotExecutable "C:\\Godot\\Godot_v4.7.2-stable_win64.exe"
@@ -157,6 +157,8 @@ If the UAL root-motion files are absent, the controller falls back to the existi
 │   ├── player/player.tscn
 │   └── ui/main_menu.tscn
 ├── scripts/
+│   ├── active_ragdoll.gd
+│   ├── advanced_player_controller.gd
 │   ├── game_settings.gd
 │   ├── player_controller.gd
 │   └── ui/
@@ -165,9 +167,12 @@ If the UAL root-motion files are absent, the controller falls back to the existi
 │       └── game_menu.gd
 ├── assets/characters/       # Mixamo and UAL1 root-motion character assets
 ├── assets/animation_library/ # UAL2 root-motion actions + CC0 license
-├── tools/import_mixamo_character.ps1
-├── tools/import_universal_animation_library.ps1
-├── tests/character_animation_smoke.gd
+├── tools/
+│   ├── import_mixamo_character.ps1
+│   └── import_universal_animation_library.ps1
+├── tests/
+│   ├── advanced_physics_smoke.gd
+│   └── character_animation_smoke.gd
 ├── .github/workflows/godot-smoke.yml
 ├── pieces/
 ├── prototype_kit.glb
