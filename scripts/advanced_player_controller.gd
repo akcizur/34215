@@ -485,8 +485,9 @@ func _physics_process(delta: float) -> void:
 		if velocity.y > 0.0 and Input.is_action_pressed("jump") and _jump_hold_remaining > 0.0:
 			gravity_scale = jump_hold_gravity_scale
 			_jump_hold_remaining = maxf(0.0, _jump_hold_remaining - delta)
-		elif velocity.y > 0.0 and not Input.is_action_pressed("jump"):
+		elif velocity.y > 0.0 and not Input.is_action_pressed("jump") and _jump_hold_remaining > 0.0:
 			velocity.y = minf(velocity.y, sqrt(2.0 * gravity * 0.42))
+			_jump_hold_remaining = 0.0
 			gravity_scale = early_release_gravity_scale
 		velocity.y = maxf(-terminal_fall_speed, velocity.y - gravity * gravity_scale * delta)
 	else:
