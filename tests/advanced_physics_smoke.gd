@@ -117,8 +117,8 @@ func _run() -> void:
 	wall_shape.shape = wall_box
 	wall_shape.position.y = 1.5
 	wall.add_child(wall_shape)
-	wall.global_position = player.global_position + forward * 2.0
 	root.add_child(wall)
+	wall.global_position = player.global_position + forward * 2.0
 	await physics_frame
 
 	var wall_start := player.global_position
@@ -141,17 +141,21 @@ func _run() -> void:
 	# gravity and jump velocity determine the actual world-space arc.
 	for _frame in range(8):
 		await physics_frame
+	if not player.is_on_floor():
+		_fail("Player was not grounded before the jump test.")
+		return
 	var jump_origin := player.global_position.y
 	Input.action_press("jump")
-	await physics_frame
+	for _frame in range(12):
+		await physics_frame
 	Input.action_release("jump")
 	var peak_height := jump_origin
 	for _frame in range(55):
 		await physics_frame
 		peak_height = maxf(peak_height, player.global_position.y)
 
-	if peak_height - jump_origin < 0.45 or peak_height - jump_origin > 2.6:
-		_fail("Physics jump arc is outside the expected height envelope: " + str(peak_height - jump_origin))
+	if peak_height - jump_origin < 1.0 or peak_height - jump_origin > 1.7:
+		_fail("Full-hold physics jump arc is outside the 1.35 m target envelope: " + str(peak_height - jump_origin))
 		return
 
 	for _frame in range(100):
