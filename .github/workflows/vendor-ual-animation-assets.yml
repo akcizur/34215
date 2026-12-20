@@ -192,13 +192,20 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/characters/ual1_standard_rm.glb \
+            assets/characters/ual1_standard_rm.glb.import \
             assets/animation_library/ual2_standard_rm.glb \
+            assets/animation_library/ual2_standard_rm.glb.import \
             assets/animation_library/CC0-1.0.txt
           if git diff --cached --quiet; then
             echo "The verified UAL assets are already present."
             exit 0
           fi
+          git status --short
           git commit -m "Add CC0 root-motion humanoid and UAL2 actions"
+          # Godot may leave unrelated import/editor metadata modified in the worktree.
+          # Keep the asset commit, clean generated residue, then rebase onto the latest main.
+          git reset --hard HEAD
+          git clean -fd
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
