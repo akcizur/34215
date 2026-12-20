@@ -107,7 +107,7 @@ Measured locomotion calibration from the supplied root tracks:
 | Jog_Fwd_Loop | 5.00 m | 0.933 s | 5.36 m/s |
 | Sprint_Loop | 5.50 m | 0.667 s | 8.25 m/s |
 
-The physical motor adds variable-height jumping, early-release gravity, stronger falling gravity, coyote time, jump buffering, air steering, external hit impulses, grounded friction, collision-aware step-up, ledge climb, roll, crouch movement, slide start/loop/exit, dash, hit reaction and melee actions. It solves the launch speed against a target 1.35 m full-hold apex (the held-gravity phase is included in the calculation); early release is capped to a lower arc. Steep slopes above 30 degrees receive gravity projected onto the floor plane and reduced dynamic friction, producing downhill acceleration while mild slopes retain static grip. The slope motor is clamped to 12 m/s and the step-up probe is collision-tested before it changes the body transform.
+The physical motor adds variable-height jumping, early-release gravity, stronger falling gravity, coyote time, jump buffering, air steering, external hit impulses, grounded friction, collision-aware step-up, ledge climb, roll, crouch movement, slide start/loop/exit, dash, hit reaction and melee actions. It also builds a 20-body PhysicalBoneSimulator3D ragdoll on the UAL1 Skeleton3D. Major torso, head, shoulder, arm, thigh, shin and foot bones receive collision shapes, realistic mass distribution and cone / hinge joints; finger and helper bones are intentionally excluded. Press K to enter physical knockdown, then G to recover into the UAL2 LayToIdle animation. High-force hits and wall impacts can also trigger the ragdoll. The CharacterBody collision capsule is disabled while the physical rig is active and restored during recovery; the camera tracks the simulated pelvis. It solves the launch speed against a target 1.35 m full-hold apex (the held-gravity phase is included in the calculation); early release is capped to a lower arc. Steep slopes above 30 degrees receive gravity projected onto the floor plane and reduced dynamic friction, producing downhill acceleration while mild slopes retain static grip. The slope motor is clamped to 12 m/s and the step-up probe is collision-tested before it changes the body transform.
 
 | Action | Key |
 | --- | --- |
@@ -121,7 +121,7 @@ The physical motor adds variable-height jumping, early-release gravity, stronger
 | Light attack | J or left mouse |
 | Heavy attack | H or right mouse |
 | Combo follow-up | V |
-| Knockdown / recover | K / G |
+| Physical ragdoll / recover | K / G |
 | Reset | R |
 
 The UAL root-motion assets are CC0 1.0 and are embedded as game project content. Import both from the supplied archive with:
