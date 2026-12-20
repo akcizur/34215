@@ -107,7 +107,7 @@ Measured locomotion calibration from the supplied root tracks:
 | Jog_Fwd_Loop | 5.00 m | 0.933 s | 5.36 m/s |
 | Sprint_Loop | 5.50 m | 0.667 s | 8.25 m/s |
 
-The physical motor adds variable-height jumping, early-release gravity, stronger falling gravity, coyote time, jump buffering, air steering, external hit impulses, grounded friction, collision-aware step-up, ledge climb, roll, crouch movement, slide start/loop/exit, dash, hit reaction and melee actions.
+The physical motor adds variable-height jumping, early-release gravity, stronger falling gravity, coyote time, jump buffering, air steering, external hit impulses, grounded friction, collision-aware step-up, ledge climb, roll, crouch movement, slide start/loop/exit, dash, hit reaction and melee actions. It solves the launch speed against a target 1.35 m full-hold apex (the held-gravity phase is included in the calculation); early release is capped to a lower arc. Steep slopes above 30 degrees receive gravity projected onto the floor plane and reduced dynamic friction, producing downhill acceleration while mild slopes retain static grip. The slope motor is clamped to 12 m/s and the step-up probe is collision-tested before it changes the body transform.
 
 | Action | Key |
 | --- | --- |
