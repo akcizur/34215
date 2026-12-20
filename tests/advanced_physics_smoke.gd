@@ -164,11 +164,43 @@ func _run() -> void:
 		_fail("Physics jump did not return to the floor.")
 		return
 
+	# A 35-degree ramp exceeds the static-friction threshold. With no input,
+	# the tangential component of gravity must accelerate the body downhill.
+	var ramp := StaticBody3D.new()
+	ramp.name = "PhysicsSmokeSlope"
+	ramp.collision_layer = 1
+	ramp.position = Vector3(12.0, 2.7, 0.0)
+	ramp.rotation_degrees.x = 35.0
+	var ramp_shape := CollisionShape3D.new()
+	var ramp_box := BoxShape3D.new()
+	ramp_box.size = Vector3(8.0, 0.5, 8.0)
+	ramp_shape.shape = ramp_box
+	ramp.add_child(ramp_shape)
+	root.add_child(ramp)
+	await physics_frame
+	player.global_position = ramp.to_global(Vector3(0.0, 0.25, 0.0))
+	player.velocity = Vector3.ZERO
+	player.set("_external_velocity", Vector3.ZERO)
+	for _frame in range(10):
+		await physics_frame
+	if not player.is_on_floor():
+		_fail("Player did not settle on the 35-degree physics ramp.")
+		return
+	var slope_normal := player.get_floor_normal().normalized()
+	var downhill := Vector3.DOWN.slide(slope_normal).normalized()
+	var slope_start := player.global_position
+	for _frame in range(36):
+		await physics_frame
+	var slope_travel := (player.global_position - slope_start).dot(downhill)
+	if slope_travel < 0.15:
+		_fail("Gravity did not accelerate the player down the steep slope: " + str(slope_travel))
+		return
+
 	if player.find_children("*", "AudioStreamPlayer", true, false).size() > 0:
 		_fail("The advanced player contains an AudioStreamPlayer.")
 		return
 
-	print("PASS: UAL1/UAL2 rig, root-motion track, locomotion displacement, wall collision, jump arc and silent player.")
+	print("PASS: UAL1/UAL2 rig, root motion, wall collision, variable jump arc, gravity-driven slope and silent player.")
 	quit(0)
 
 
