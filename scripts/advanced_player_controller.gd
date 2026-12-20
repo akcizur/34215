@@ -145,7 +145,6 @@ func _find_animation_player() -> void:
 		return
 
 	_ual_animation_player = players[0] as AnimationPlayer
-	print("UAL1 imported animation names: ", _ual_animation_player.get_animation_list())
 	_animation_player = _ual_animation_player
 	if _ual_animation_player == null:
 		push_error("UAL1 AnimationPlayer could not be resolved.")
@@ -198,12 +197,20 @@ func _find_ual_clip(preferred_name: StringName, library_name: StringName = &"") 
 	if _ual_animation_player == null:
 		return &""
 	var target := String(preferred_name).to_lower()
+	var target_without_loop := target.trim_suffix("_loop")
 	var prefix := String(library_name)
 	for available_name in _ual_animation_player.get_animation_list():
 		var candidate := String(available_name)
 		var parts := candidate.split("/")
 		var leaf := parts[parts.size() - 1].to_lower()
-		if leaf != target:
+		var imported_without_loop := leaf.trim_suffix("_loop")
+		var matches_name := (
+			leaf == target
+			or imported_without_loop == target
+			or leaf == target_without_loop
+			or imported_without_loop == target_without_loop
+		)
+		if not matches_name:
 			continue
 		if prefix.is_empty() or candidate.begins_with(prefix + "/"):
 			return available_name
