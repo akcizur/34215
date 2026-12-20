@@ -93,15 +93,54 @@ pwsh -ExecutionPolicy Bypass -File .\\tools\\import_mixamo_character.ps1 -Archiv
 
 The importer accepts `public/assets/models/`, `dist/assets/models/` or the compact `models/` archive layout, reconstructs the three chunks, verifies the GLB 2.0 container, required clip names, byte size and SHA-256, then writes the local file under `assets/characters/`. The model is tracked as a project resource. When Godot is found, the optional importer also runs a headless asset import and the real Mixamo skeleton / AnimationTree smoke test automatically. The procedural fallback remains available if the model is temporarily removed. See [assets/characters/README.md](assets/characters/README.md) for details.
 
-The separately uploaded `Universal Animation Library 2 [Standard].zip` contains 43 Quaternius clips on a different 65-bone rig and is CC0 1.0. It is not directly interchangeable with the Mixamo skeleton: BoneMap / SkeletonProfileHumanoid retargeting and rest-pose verification are required before using those clips on this character. The six native Mixamo clips are the active set in this build. Jump / Fall / Landing currently use the idle end of the locomotion blendspace because the supplied Mixamo GLB has no dedicated jump clips.
+### Physical root-motion character
 
+The player scene uses scripts/advanced_player_controller.gd when the UAL root-motion resources are present. UAL1 is the active 65-bone humanoid and UAL2 is merged into its AnimationPlayer as a second animation library. Both supplied libraries have the same 65 joint names, order and rest transforms, so the clips can be used on the same skeleton without a BoneMap retarget pass.
+
+The controller processes AnimationTree on the fixed physics tick before the CharacterBody3D motor. It reads the authored root-motion delta, converts it to a requested world velocity, integrates gravity and jump forces, and then calls move_and_slide(). Walls, floor contact, slopes and step-up checks therefore resolve the actual world trajectory. Root motion never assigns the character transform directly and cannot move the collision body through a wall.
+
+Measured locomotion calibration from the supplied root tracks:
+
+| Clip | Root displacement | Duration | Derived speed |
+| --- | ---: | ---: | ---: |
+| Walk_Loop | 1.30 m | 1.333 s | 0.975 m/s |
+| Jog_Fwd_Loop | 5.00 m | 0.933 s | 5.36 m/s |
+| Sprint_Loop | 5.50 m | 0.667 s | 8.25 m/s |
+
+The physical motor adds variable-height jumping, early-release gravity, stronger falling gravity, coyote time, jump buffering, air steering, external hit impulses, grounded friction, collision-aware step-up, ledge climb, roll, crouch movement, slide start/loop/exit, dash, hit reaction and melee actions.
+
+| Action | Key |
+| --- | --- |
+| Walk / jog | WASD + Shift |
+| Sprint | Alt |
+| Jump | Space |
+| Crouch / crouch walk | C |
+| Slide | Hold Shift or Alt, then C |
+| Roll | Q |
+| Ledge climb | E while facing a climbable ledge |
+| Light attack | J or left mouse |
+| Heavy attack | H or right mouse |
+| Combo follow-up | V |
+| Knockdown / recover | K / G |
+| Reset | R |
+
+The UAL root-motion assets are CC0 1.0 and are embedded as game project content. Import both from the supplied archive with:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\tools\import_universal_animation_library.ps1 -ArchivePath "C:\path\to\Universal Animation Library 212.zip"
+```
+
+The importer verifies both GLB 2.0 containers, pinned byte sizes and SHA-256 values, required animation names, the 65-bone hierarchy, matching joint order and matching rest transforms. See assets/animation_library/README.md.
+
+If the UAL root-motion files are absent, the controller falls back to the existing Mixamo character and then to the procedural placeholder. No audio is introduced.
 ## QA / known limits
 
 - The main menu, settings and pause UI are created in GDScript; no external UI plugin is required.
 - The previous automatic-run condition has been corrected: keyboard movement no longer triggers sprint without Shift. Analog gamepad stick sprint remains threshold-based.
 - Audio is absent by design.
 - The current sandbox is a controller test level, not a finished RPG world.
-- GitHub Actions runs Godot 4.7.2 headless import and a player smoke test. The CI path tests the audio-free procedural fallback and builds a synthetic AnimationTree to verify blendspace / one-shot transitions. Actual Mixamo animation playback still requires running the local importer first.
+- GitHub Actions runs Godot 4.7.2 headless resource import, character / animation smoke tests and advanced root-motion physics tests when the CC0 UAL assets are present.
+- The root-motion motor is collision-resolved by CharacterBody3D; animation is the authored motion source, but it is never allowed to bypass collision physics.
 
 ## Project structure
 
@@ -118,8 +157,10 @@ The separately uploaded `Universal Animation Library 2 [Standard].zip` contains 
 │       ├── menu_ui.gd
 │       ├── main_menu.gd
 │       └── game_menu.gd
-├── assets/characters/       # local-only Mixamo GLB; ignored by Git
+├── assets/characters/       # Mixamo and UAL1 root-motion character assets
+├── assets/animation_library/ # UAL2 root-motion actions + CC0 license
 ├── tools/import_mixamo_character.ps1
+├── tools/import_universal_animation_library.ps1
 ├── tests/character_animation_smoke.gd
 ├── .github/workflows/godot-smoke.yml
 ├── pieces/
