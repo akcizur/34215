@@ -1,5 +1,7 @@
 extends "res://scripts/player_controller.gd"
 class_name PhysicsDrivenRPGPlayer
+signal ragdoll_started
+signal ragdoll_recovered
 ## Root-motion driven character motor.
 ## Animation supplies authored stride/traversal deltas; CharacterBody3D resolves them
 ## against collision, gravity, slopes and external impulses. No audio is used.
