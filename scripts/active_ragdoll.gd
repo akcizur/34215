@@ -53,7 +53,7 @@ func build(target_skeleton: Skeleton3D, world_collision_mask: int, ragdoll_colli
 		var physical_bone := PhysicalBone3D.new()
 		physical_bone.name = "PhysicalBone_" + String(bone_name)
 		physical_bone.bone_name = bone_name
-		physical_bone.joint_type = int(spec["joint"]) as PhysicalBone3D.JointType
+		physical_bone.joint_type = int(spec["joint"])
 		physical_bone.mass = float(spec["mass"])
 		physical_bone.friction = 0.82
 		physical_bone.bounce = 0.0
