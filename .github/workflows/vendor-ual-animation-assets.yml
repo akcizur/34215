@@ -9,6 +9,7 @@ on:
       - "tools/import_universal_animation_library.ps1"
       - "scripts/advanced_player_controller.gd"
       - "scenes/player/player.tscn"
+      - "tests/advanced_physics_smoke.gd"
   workflow_dispatch:
 
 permissions:
