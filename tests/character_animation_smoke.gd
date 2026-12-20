@@ -41,7 +41,7 @@ func _run_smoke_test() -> void:
 		return
 
 	if ResourceLoader.exists(UAL1_MODEL_PATH) and ResourceLoader.exists(UAL2_LIBRARY_PATH):
-		if not bool(player.call("is_using_root_motion")):
+		if player.call("is_using_root_motion") != true:
 			_fail("UAL assets exist, but the advanced controller did not activate root motion.")
 			return
 
@@ -77,7 +77,7 @@ func _run_smoke_test() -> void:
 
 		print("PASS: UAL1/UAL2 rig, 65 bones, root-motion track and advanced state graph.")
 	elif ResourceLoader.exists(MIXAMO_MODEL_PATH):
-		if not bool(player.get("_mixamo_model_loaded")):
+		if player.get("_mixamo_model_loaded") != true:
 			_fail("Mixamo GLB exists, but the controller did not instantiate it.")
 			return
 
