@@ -34,3 +34,6 @@ jobs:
 
       - name: Smoke test player and silent fallback
         run: timeout 60s godot --headless --path . --script res://tests/character_animation_smoke.gd
+
+      - name: Advanced root-motion and physics smoke test
+        run: timeout 120s godot --headless --path . --script res://tests/advanced_physics_smoke.gd
