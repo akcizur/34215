@@ -229,7 +229,7 @@ func _show_controls() -> void:
 	content.add_child(UI.make_label("CONTROLS", 48, UI.TEXT, true))
 	content.add_child(UI.make_label("KEYBOARD / MOUSE", 11, UI.MUTED, true))
 	content.add_child(UI.make_label(
-		"W A S D             Move / steer\nSHIFT                 Jog\nALT                    Sprint\nSPACE                Variable-height jump\nC                         Crouch\nSHIFT + C             Slide\nQ                         Roll\nE                         Ledge climb\nJ / LEFT MOUSE   Light attack\nH / RIGHT MOUSE Heavy attack\nV                         Combo follow-up\nK / G                   Knock down / get up\nR                         Reset position\nMOUSE               Orbit camera\nSCROLL              Camera distance\nESC                     Pause / resume",
+		"W A S D             Move / steer\nSHIFT                 Jog\nALT                    Sprint\nSPACE                Variable-height jump\nC                         Crouch\nSHIFT + C             Slide\nQ                         Roll\nE                         Ledge climb\nJ / LEFT MOUSE   Light attack\nH / RIGHT MOUSE Heavy attack\nV                         Combo follow-up\nK                         Physics ragdoll\nG                         Stand up / recover\nR                         Reset position\nMOUSE               Orbit camera\nSCROLL              Camera distance\nESC                     Pause / resume",
 		13,
 		UI.TEXT
 	))
