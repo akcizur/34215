@@ -21,6 +21,9 @@ const UAL_SPRINT_SPEED := 8.25
 @export_range(1.0, 3.0, 0.05) var falling_gravity_scale: float = 1.65
 @export_range(10.0, 80.0, 1.0) var terminal_fall_speed: float = 42.0
 @export_range(0.0, 30.0, 0.5) var ground_friction: float = 15.0
+@export_range(10.0, 48.0, 1.0) var slope_slide_start_angle_deg: float = 30.0
+@export_range(0.0, 2.0, 0.05) var slope_gravity_scale: float = 1.0
+@export_range(2.0, 18.0, 0.5) var maximum_slope_speed: float = 12.0
 @export_range(0.0, 10.0, 0.25) var air_acceleration: float = 3.5
 @export_range(0.0, 4.0, 0.05) var air_control_speed: float = 2.0
 @export_range(0.0, 30.0, 0.5) var external_impulse_drag: float = 7.5
@@ -82,6 +85,13 @@ func _bind_mouse_button(action_name: StringName, button_index: MouseButton) -> v
 	var mouse_event := InputEventMouseButton.new()
 	mouse_event.button_index = button_index
 	InputMap.action_add_event(action_name, mouse_event)
+
+
+func _configure_character_body() -> void:
+	super._configure_character_body()
+	# Slopes above the static-friction threshold are allowed to accelerate the body.
+	floor_stop_on_slope = false
+	floor_constant_speed = true
 
 
 func _load_mixamo_character() -> void:
@@ -517,6 +527,9 @@ func _physics_process(delta: float) -> void:
 		velocity.x = air_velocity.x + _external_velocity.x
 		velocity.z = air_velocity.y + _external_velocity.z
 
+	if was_on_floor and not _climb_locked:
+		_apply_slope_gravity(delta)
+
 	move_and_slide()
 
 	if was_on_floor and is_on_wall() and move_direction.length_squared() > 0.01:
@@ -531,6 +544,24 @@ func _physics_process(delta: float) -> void:
 	_detect_wall_impact(pre_impact_velocity)
 	horizontal_speed = Vector2(velocity.x, velocity.z).length()
 	_update_physical_state()
+
+
+func _apply_slope_gravity(delta: float) -> void:
+	if not is_on_floor():
+		return
+	var normal := get_floor_normal().normalized()
+	var floor_angle := rad_to_deg(acos(clampf(normal.dot(Vector3.UP), -1.0, 1.0)))
+	_last_floor_normal = normal
+	if floor_angle < slope_slide_start_angle_deg:
+		return
+
+	var gravity_tangent := Vector3.DOWN.slide(normal)
+	if gravity_tangent.length_squared() < 0.0001:
+		return
+	velocity += gravity_tangent * gravity * slope_gravity_scale * delta
+	var tangent_speed := velocity.length()
+	if tangent_speed > maximum_slope_speed:
+		velocity = velocity.normalized() * maximum_slope_speed
 
 
 func _start_physical_jump() -> void:
