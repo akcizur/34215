@@ -235,7 +235,7 @@ func _show_controls() -> void:
 	))
 	content.add_child(UI.make_label("GAMEPAD", 11, UI.MUTED, true))
 	content.add_child(UI.make_label(
-		"LEFT STICK          Move / analog gait\nRIGHT STICK        Camera\nA / CROSS            Variable-height jump\nL1 / R1 / RT        Run / sprint\nX / SQUARE          Light attack\nB / CIRCLE           Knock down\nY / TRIANGLE      Get up",
+		"LEFT STICK          Move / analog gait\nRIGHT STICK        Camera\nA / CROSS            Variable-height jump\nL1 / R1 / RT        Run / sprint\nX / SQUARE          Light attack\nB / CIRCLE           Physical ragdoll\nY / TRIANGLE      Recover / get up",
 		13,
 		UI.TEXT
 	))
