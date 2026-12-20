@@ -23,12 +23,18 @@ Press **Esc** to pause or resume. The pause menu provides Resume, Settings and M
 
 | Action | Keyboard / mouse | Gamepad |
 | --- | --- | --- |
-| Move | W / A / S / D or arrow keys | Left stick / D-pad |
-| Walk | Default movement | Partial stick |
-| Run | Shift | L1 / R1 / RT or left-stick tilt over 78% |
-| Jump | Space | A / Cross |
-| Kick | F | X / Square |
-| Fall down | K | B / Circle |
+| Move | W / A / S / D or arrows | Left stick / D-pad |
+| Jog | Shift | Run shoulder / trigger |
+| Sprint | Alt | Left stick over 78% |
+| Variable jump | Space | A / Cross |
+| Crouch | C | — |
+| Slide | Shift or Alt + C | — |
+| Roll | Q | — |
+| Ledge climb | E | — |
+| Light attack | J / left mouse | X / Square |
+| Heavy attack | H / right mouse | — |
+| Combo follow-up | V | — |
+| Physical ragdoll | K | B / Circle |
 | Get up | G | Y / Triangle |
 | Camera | Captured mouse | Right stick |
 | Zoom | Mouse wheel | — |
@@ -36,7 +42,7 @@ Press **Esc** to pause or resume. The pause menu provides Resume, Settings and M
 | Performance HUD | F3 | — |
 | Reset player | R | — |
 
-The game captures the mouse after starting a session. Esc opens the pause menu and releases the cursor. Resume recaptures it.
+The game captures the mouse after starting a session. Esc opens the pause menu and releases the cursor. Resume recaptures it. Gamepad support covers movement, camera, run, jump, ragdoll and recovery; the traversal / melee additions are currently keyboard and mouse actions.
 
 ## Character controller
 
