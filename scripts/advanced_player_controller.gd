@@ -37,6 +37,11 @@ const UAL_SPRINT_SPEED := 8.25
 @export_range(0.2, 1.5, 0.05) var slide_minimum_speed: float = 3.0
 @export_range(0.05, 0.5, 0.01) var action_crossfade: float = 0.16
 
+@export_group("Active ragdoll")
+@export_range(5.0, 25.0, 0.5) var ragdoll_hit_threshold: float = 11.0
+@export_range(0.1, 2.0, 0.05) var ragdoll_impulse_scale: float = 0.65
+@export_range(0.5, 2.0, 0.05) var ragdoll_camera_height: float = 0.85
+
 @export_group("Animation speed calibration")
 @export_range(0.25, 3.0, 0.05) var walk_root_speed: float = UAL_WALK_SPEED
 @export_range(2.0, 7.0, 0.05) var jog_root_speed: float = UAL_JOG_SPEED
@@ -62,6 +67,10 @@ var _slide_requested_exit: bool = false
 var _climb_locked: bool = false
 var _action_fallback_timer: float = 0.0
 var _advanced_spawn_transform: Transform3D
+var _active_ragdoll: ActiveRagdollSystem
+var _ragdoll_collision_shape: CollisionShape3D
+var _ragdoll_camera_local_position: Vector3 = Vector3.ZERO
+var _is_active_ragdoll: bool = false
 
 
 func _setup_input_map() -> void:
@@ -398,6 +407,9 @@ func _set_locomotion_state(next_state: LocomotionState) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _is_active_ragdoll:
+		_handle_active_ragdoll_input(delta)
+		return
 	if not _ual_enabled or _animation_tree == null or not _animation_tree.active:
 		super._physics_process(delta)
 		return
@@ -422,6 +434,9 @@ func _physics_process(delta: float) -> void:
 		_coyote = maxf(0.0, _coyote - delta)
 
 	_update_advanced_actions()
+	if _is_active_ragdoll:
+		_update_ragdoll_camera(delta)
+		return
 
 	var input_vector := Input.get_vector(
 		"move_left", "move_right", "move_forward", "move_back", gamepad_deadzone
@@ -665,9 +680,11 @@ func _update_advanced_actions() -> void:
 		return
 
 	if Input.is_action_just_pressed("knock_down"):
-		_knocked_down = true
-		_active_ual_action = &"knockdown"
-		_travel_ual(&"knockdown")
+		var forward := -visual_root.global_basis.z.normalized()
+		if not _enter_active_ragdoll(-forward * 7.5 + Vector3.UP * 2.2):
+			_knocked_down = true
+			_active_ual_action = &"knockdown"
+			_travel_ual(&"knockdown")
 		return
 
 	if Input.is_action_just_pressed("get_up") and _knocked_down:
@@ -793,6 +810,12 @@ func apply_external_impulse(impulse: Vector3) -> void:
 
 
 func receive_hit(world_impulse: Vector3) -> void:
+	if _is_active_ragdoll:
+		return
+	if _ual_enabled and world_impulse.length() >= ragdoll_hit_threshold:
+		if _enter_active_ragdoll(world_impulse * ragdoll_impulse_scale + Vector3.UP * 1.4):
+			_add_camera_trauma(minf(1.0, world_impulse.length() / 16.0))
+			return
 	apply_external_impulse(world_impulse)
 	if _ual_enabled and _ual_states.has(&"hit") and not _knocked_down:
 		_begin_ual_action(&"hit")
@@ -814,6 +837,8 @@ func _detect_wall_impact(pre_move_velocity: Vector3) -> void:
 		_external_velocity += normal * minf(2.0, impact_speed * 0.12)
 		_add_camera_trauma(minf(0.75, (impact_speed - 1.0) / 7.0) * camera_shake_intensity)
 		wall_hit.emit(impact_speed)
+		if impact_speed >= ragdoll_hit_threshold:
+			_enter_active_ragdoll(normal * impact_speed * ragdoll_impulse_scale + Vector3.UP * 1.8)
 		return
 
 
@@ -825,7 +850,131 @@ func _ready() -> void:
 	super._ready()
 	_advanced_spawn_transform = global_transform
 	_ual_model_pivot = _ual_model_pivot if _ual_model_pivot != null else _mixamo_character
+	_ragdoll_collision_shape = get_node_or_null("CollisionShape3D") as CollisionShape3D
+	_ragdoll_camera_local_position = camera_pivot.position
+	_build_active_ragdoll()
 
+
+func _build_active_ragdoll() -> void:
+	if not _ual_enabled:
+		return
+	var skeleton_nodes := _ual_character.find_children("*", "Skeleton3D", true, false)
+	if skeleton_nodes.is_empty():
+		push_warning("Active ragdoll disabled: UAL1 Skeleton3D was not found.")
+		return
+	_active_ragdoll = ActiveRagdollSystem.new() as ActiveRagdollSystem
+	_active_ragdoll.name = "ActiveRagdollSystem"
+	add_child(_active_ragdoll)
+	var skeleton := skeleton_nodes[0] as Skeleton3D
+	if not _active_ragdoll.build(skeleton, collision_mask, collision_layer):
+		push_warning("Active ragdoll rig could not be built. Animation-only knockdown remains available.")
+		_active_ragdoll.queue_free()
+		_active_ragdoll = null
+
+
+func _enter_active_ragdoll(impulse: Vector3) -> bool:
+	if _is_active_ragdoll or _active_ragdoll == null or not _active_ragdoll.is_ready():
+		return false
+	var inherited_velocity := velocity + _external_velocity
+	if _animation_tree != null:
+		_animation_tree.active = false
+	if _ragdoll_collision_shape != null:
+		_ragdoll_collision_shape.set_deferred("disabled", true)
+	velocity = Vector3.ZERO
+	_external_velocity = Vector3.ZERO
+	_jump_buffer = 0.0
+	_jumping = false
+	_climb_locked = false
+	_active_ual_action = &"knockdown"
+	_knocked_down = true
+	_is_active_ragdoll = true
+	if not _active_ragdoll.start(inherited_velocity, impulse):
+		_is_active_ragdoll = false
+		_knocked_down = false
+		_active_ual_action = &""
+		if _ragdoll_collision_shape != null:
+			_ragdoll_collision_shape.set_deferred("disabled", false)
+		if _animation_tree != null:
+			_animation_tree.active = true
+		return false
+	_set_locomotion_state(LocomotionState.KNOCKED_DOWN)
+	_update_ragdoll_camera(0.0)
+	_add_camera_trauma(0.9 * camera_shake_intensity)
+	ragdoll_started.emit()
+	return true
+
+
+func _handle_active_ragdoll_input(delta: float) -> void:
+	if Input.is_action_just_pressed("reset_player"):
+		_reset_from_active_ragdoll()
+		return
+	if Input.is_action_just_pressed("get_up"):
+		_recover_from_active_ragdoll()
+		return
+	_update_ragdoll_camera(delta)
+
+
+func _update_ragdoll_camera(delta: float) -> void:
+	if _active_ragdoll == null:
+		return
+	var pelvis := _active_ragdoll.get_pelvis()
+	if pelvis == null:
+		return
+	var target_position: Vector3 = pelvis.global_position + Vector3.UP * ragdoll_camera_height
+	if delta <= 0.0:
+		camera_pivot.global_position = target_position
+	else:
+		var weight := 1.0 - exp(-5.0 * delta)
+		camera_pivot.global_position = camera_pivot.global_position.lerp(target_position, weight)
+
+
+func _recover_from_active_ragdoll() -> void:
+	if not _is_active_ragdoll or _active_ragdoll == null:
+		return
+	var recovery_data := _active_ragdoll.stop()
+	var pelvis_position: Vector3 = recovery_data.get("position", global_position + Vector3.UP)
+	var ray_hit := _raycast_world(pelvis_position + Vector3.UP * 2.0, pelvis_position - Vector3.UP * 3.0)
+	var floor_y := pelvis_position.y - 0.9
+	if not ray_hit.is_empty():
+		var floor_position: Vector3 = ray_hit["position"]
+		floor_y = floor_position.y
+	global_position = Vector3(pelvis_position.x, floor_y, pelvis_position.z)
+	velocity = Vector3.ZERO
+	_external_velocity = Vector3.ZERO
+	_is_active_ragdoll = false
+	_knocked_down = false
+	_active_ual_action = &"get_up"
+	_action_fallback_timer = _get_ual_clip_length(&"get_up") + 0.25
+	if _ragdoll_collision_shape != null:
+		_ragdoll_collision_shape.set_deferred("disabled", false)
+	visual_root.rotation.x = 0.0
+	visual_root.rotation.z = 0.0
+	camera_pivot.position = _ragdoll_camera_local_position
+	if _animation_tree != null:
+		_animation_tree.active = true
+	_travel_ual(&"get_up")
+	_set_locomotion_state(LocomotionState.GET_UP)
+	ragdoll_recovered.emit()
+
+
+func _reset_from_active_ragdoll() -> void:
+	if _active_ragdoll != null and _active_ragdoll.is_simulating():
+		_active_ragdoll.stop()
+	_is_active_ragdoll = false
+	_knocked_down = false
+	_active_ual_action = &""
+	velocity = Vector3.ZERO
+	_external_velocity = Vector3.ZERO
+	if _ragdoll_collision_shape != null:
+		_ragdoll_collision_shape.set_deferred("disabled", false)
+	global_transform = _advanced_spawn_transform
+	visual_root.rotation = Vector3.ZERO
+	_camera_yaw = 0.0
+	camera_pivot.position = _ragdoll_camera_local_position
+	if _animation_tree != null:
+		_animation_tree.active = true
+	_apply_camera_rotation()
+	_travel_ual(&"locomotion")
 
 func is_using_root_motion() -> bool:
 	return _ual_enabled and _animation_tree != null and _animation_tree.active
