@@ -80,7 +80,7 @@ func _show_home() -> void:
 
 	left.add_child(UI.make_label("34215     /     FIELD SYSTEM 01", 12, UI.ACCENT, true))
 	left.add_child(UI.make_label("THIRD PERSON\nRPG", 72, UI.TEXT, true))
-	left.add_child(UI.make_label("A quiet movement sandbox.\nExplore, test the world, find your pace.", 18, UI.MUTED))
+	left.add_child(UI.make_label("A physics-driven movement sandbox.\nRoot motion, terrain response and traversal.", 18, UI.MUTED))
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 14
 	left.add_child(spacer)
@@ -115,7 +115,7 @@ func _show_home() -> void:
 
 	right.add_child(UI.make_label("CURRENT BUILD", 11, UI.MUTED, true))
 	right.add_child(UI.make_label("MOVEMENT / CAMERA / COLLISION", 13, UI.TEXT, true))
-	right.add_child(UI.make_label("CharacterBody3D\nCamera-relative input\nSpringArm collision\nGamepad support", 14, UI.MUTED))
+	right.add_child(UI.make_label("Root-motion CharacterBody3D\nCollision-resolved animation\nDynamic slopes and jump arcs\nRoll / slide / climb / combat", 14, UI.MUTED))
 	right.add_child(UI.make_label("AUDIO", 11, UI.MUTED, true))
 	right.add_child(UI.make_label("DISABLED BY DESIGN", 14, UI.ACCENT, true))
 
@@ -229,14 +229,14 @@ func _show_controls() -> void:
 	content.add_child(UI.make_label("CONTROLS", 48, UI.TEXT, true))
 	content.add_child(UI.make_label("KEYBOARD / MOUSE", 11, UI.MUTED, true))
 	content.add_child(UI.make_label(
-		"W A S D     Move\nSHIFT         Sprint\nSPACE        Jump\nF                  Kick\nK                  Fall down\nG                  Get up\nR                  Reset position\nMOUSE       Orbit camera\nSCROLL      Camera distance\nESC             Pause / resume",
-		15,
+		"W A S D             Move / steer\nSHIFT                 Jog\nALT                    Sprint\nSPACE                Variable-height jump\nC                         Crouch\nSHIFT + C             Slide\nQ                         Roll\nE                         Ledge climb\nJ / LEFT MOUSE   Light attack\nH / RIGHT MOUSE Heavy attack\nV                         Combo follow-up\nK / G                   Knock down / get up\nR                         Reset position\nMOUSE               Orbit camera\nSCROLL              Camera distance\nESC                     Pause / resume",
+		13,
 		UI.TEXT
 	))
 	content.add_child(UI.make_label("GAMEPAD", 11, UI.MUTED, true))
 	content.add_child(UI.make_label(
-		"LEFT STICK     Move\nRIGHT STICK   Camera\nA / CROSS       Jump\nL1 / R1 / RT   Sprint\nX / SQUARE     Kick\nB / CIRCLE     Fall down\nY / TRIANGLE  Get up",
-		15,
+		"LEFT STICK          Move / analog gait\nRIGHT STICK        Camera\nA / CROSS            Variable-height jump\nL1 / R1 / RT        Run / sprint\nX / SQUARE          Light attack\nB / CIRCLE           Knock down\nY / TRIANGLE      Get up",
+		13,
 		UI.TEXT
 	))
 
