@@ -23,6 +23,7 @@ const UAL_SPRINT_SPEED := 8.25
 @export_range(0.0, 30.0, 0.5) var ground_friction: float = 15.0
 @export_range(10.0, 48.0, 1.0) var slope_slide_start_angle_deg: float = 30.0
 @export_range(0.0, 2.0, 0.05) var slope_gravity_scale: float = 1.0
+@export_range(0.0, 5.0, 0.1) var slope_dynamic_friction: float = 1.5
 @export_range(2.0, 18.0, 0.5) var maximum_slope_speed: float = 12.0
 @export_range(0.0, 10.0, 0.25) var air_acceleration: float = 3.5
 @export_range(0.0, 4.0, 0.05) var air_control_speed: float = 2.0
@@ -357,12 +358,15 @@ func _on_ual_state_finished(state_name: StringName) -> void:
 		&"slide_start":
 			if _slide_requested_exit:
 				_active_ual_action = &"slide_exit"
+				_action_fallback_timer = _get_ual_clip_length(&"slide_exit") + 0.25
 				_travel_ual(&"slide_exit")
 			else:
 				_active_ual_action = &"slide_loop"
-				_travel_ual(&"slide_loop")
+				_action_fallback_timer = _get_ual_clip_length(&"slide_loop") + 0.25
+			_travel_ual(&"slide_loop")
 		&"slide_loop":
 			_active_ual_action = &"slide_exit"
+			_action_fallback_timer = _get_ual_clip_length(&"slide_exit") + 0.25
 			_travel_ual(&"slide_exit")
 		&"slide_exit", &"roll", &"climb", &"attack_light", &"attack_heavy", &"attack_b", &"attack_c", &"dash", &"hit":
 			_active_ual_action = &""
@@ -425,10 +429,9 @@ func _physics_process(delta: float) -> void:
 	var move_direction := _camera_relative_direction(input_vector)
 	var input_strength := minf(input_vector.length(), 1.0)
 	var crouching := Input.is_action_pressed("crouch")
-	is_running = Input.is_action_pressed("run") or _is_gamepad_trigger_run_pressed()
-	var sprinting := Input.is_action_pressed("sprint") or (
-		is_running and _is_gamepad_stick_run_pressed()
-	)
+	var gamepad_stick_sprint := _is_gamepad_stick_run_pressed()
+	is_running = Input.is_action_pressed("run") or _is_gamepad_trigger_run_pressed() or gamepad_stick_sprint
+	var sprinting := Input.is_action_pressed("sprint") or gamepad_stick_sprint
 
 	if _knocked_down:
 		move_direction = Vector3.ZERO
@@ -518,8 +521,11 @@ func _physics_process(delta: float) -> void:
 			velocity.x = root_velocity.x + _external_velocity.x
 			velocity.z = root_velocity.z + _external_velocity.z
 		elif _active_ual_action == &"":
+			var normal := get_floor_normal().normalized()
+			var floor_angle := rad_to_deg(acos(clampf(normal.dot(Vector3.UP), -1.0, 1.0)))
+			var friction := ground_friction if floor_angle < slope_slide_start_angle_deg else slope_dynamic_friction
 			var friction_velocity := Vector2(velocity.x, velocity.z).move_toward(
-				Vector2.ZERO, ground_friction * delta
+				Vector2.ZERO, friction * delta
 			)
 			velocity.x = friction_velocity.x + _external_velocity.x
 			velocity.z = friction_velocity.y + _external_velocity.z
@@ -628,8 +634,7 @@ func _update_advanced_actions() -> void:
 	if _knocked_down:
 		if Input.is_action_just_pressed("get_up"):
 			_knocked_down = false
-			_active_ual_action = &"get_up"
-			_travel_ual(&"get_up")
+			_begin_ual_action(&"get_up")
 		return
 
 	if _active_ual_action != &"":
