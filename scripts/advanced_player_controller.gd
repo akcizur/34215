@@ -663,21 +663,23 @@ func _try_begin_climb() -> bool:
 	var direction := Vector3(-sin(_camera_yaw), 0.0, -cos(_camera_yaw))
 	var low_origin := global_position + Vector3.UP * 0.55
 	var high_origin := global_position + Vector3.UP * 1.35
-	var low_hit := _raycast_world(low_origin, low_origin + direction * climb_detection_distance)
+	var low_hit: Dictionary = _raycast_world(low_origin, low_origin + direction * climb_detection_distance)
 	if low_hit.is_empty():
 		return false
-	var high_hit := _raycast_world(high_origin, high_origin + direction * climb_detection_distance)
+	var high_hit: Dictionary = _raycast_world(high_origin, high_origin + direction * climb_detection_distance)
 	if not high_hit.is_empty():
 		return false
 
-	var top_origin := low_hit.position + direction * 0.38 + Vector3.UP * climb_max_height
-	var top_hit := _raycast_world(
+	var low_hit_position: Vector3 = low_hit["position"]
+	var top_origin: Vector3 = low_hit_position + direction * 0.38 + Vector3.UP * climb_max_height
+	var top_hit: Dictionary = _raycast_world(
 		top_origin,
 		top_origin + Vector3.DOWN * (climb_max_height + 0.35)
 	)
-	if top_hit.is_empty() or Vector3(top_hit.normal).dot(Vector3.UP) < 0.72:
+	if top_hit.is_empty() or Vector3(top_hit["normal"]).dot(Vector3.UP) < 0.72:
 		return false
-	var obstacle_height: float = float(top_hit.position.y) - global_position.y
+	var top_hit_position: Vector3 = top_hit["position"]
+	var obstacle_height: float = top_hit_position.y - global_position.y
 	if obstacle_height < climb_min_height or obstacle_height > climb_max_height:
 		return false
 
