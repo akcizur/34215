@@ -577,12 +577,29 @@ func _apply_slope_gravity(delta: float) -> void:
 		velocity = velocity.normalized() * maximum_slope_speed
 
 
+func _compute_jump_launch_speed() -> float:
+	var lower_bound := 0.0
+	var upper_bound := sqrt(2.0 * gravity * jump_height) * 2.0
+	var hold_acceleration := maxf(0.001, gravity * jump_hold_gravity_scale)
+	for _iteration in range(28):
+		var candidate_speed := (lower_bound + upper_bound) * 0.5
+		var effective_hold_time := minf(jump_hold_window, candidate_speed / hold_acceleration)
+		var speed_after_hold := maxf(0.0, candidate_speed - hold_acceleration * effective_hold_time)
+		var height_during_hold := candidate_speed * effective_hold_time - 0.5 * hold_acceleration * effective_hold_time * effective_hold_time
+		var remaining_height := speed_after_hold * speed_after_hold / (2.0 * maxf(gravity, 0.001))
+		if height_during_hold + remaining_height < jump_height:
+			lower_bound = candidate_speed
+		else:
+			upper_bound = candidate_speed
+	return upper_bound
+
+
 func _start_physical_jump() -> void:
 	_jump_buffer = 0.0
 	_coyote = 0.0
 	_jump_hold_remaining = jump_hold_window
 	_jumping = true
-	velocity.y = sqrt(2.0 * gravity * jump_height)
+	velocity.y = _compute_jump_launch_speed()
 	_travel_ual(&"jump_start")
 	jumped.emit()
 	_set_locomotion_state(LocomotionState.JUMP)
