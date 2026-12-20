@@ -135,6 +135,7 @@ func _find_animation_player() -> void:
 		return
 
 	_ual_animation_player = players[0] as AnimationPlayer
+	print("UAL1 imported animation names: ", _ual_animation_player.get_animation_list())
 	_animation_player = _ual_animation_player
 	if _ual_animation_player == null:
 		push_error("UAL1 AnimationPlayer could not be resolved.")
@@ -238,7 +239,7 @@ func _build_root_motion_animation_tree() -> void:
 	var jog_clip := _find_ual_clip(&"Jog_Fwd_Loop")
 	var sprint_clip := _find_ual_clip(&"Sprint_Loop")
 	if idle_clip == &"" or walk_clip == &"" or jog_clip == &"" or sprint_clip == &"":
-		push_error("UAL1 is missing one or more locomotion clips.")
+		push_error("UAL1 is missing one or more locomotion clips. Resolved: idle=%s walk=%s jog=%s sprint=%s. Imported names: %s" % [idle_clip, walk_clip, jog_clip, sprint_clip, str(_ual_animation_player.get_animation_list())])
 		return
 
 	var locomotion := AnimationNodeBlendSpace1D.new()
