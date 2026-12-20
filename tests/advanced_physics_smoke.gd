@@ -196,11 +196,56 @@ func _run() -> void:
 		_fail("Gravity did not accelerate the player down the steep slope: " + str(slope_travel))
 		return
 
+	# The UAL humanoid must expose a real PhysicalBoneSimulator3D rig, not a pose-only knockdown.
+	var ragdoll_system := player.get("_active_ragdoll") as Node
+	if ragdoll_system == null or ragdoll_system.call("is_ready") != true:
+		_fail("The active ragdoll system was not initialized from the UAL1 skeleton.")
+		return
+	if int(ragdoll_system.call("get_bone_count")) != 20:
+		_fail("The optimized ragdoll should contain exactly 20 major physical bones.")
+		return
+	var physical_bones: Array = ragdoll_system.call("get_physical_bones")
+	for body_variant in physical_bones:
+		var physical_bone := body_variant as PhysicalBone3D
+		if physical_bone == null or physical_bone.get_bone_id() < 0:
+			_fail("A generated PhysicalBone3D is not mapped to its Skeleton3D bone.")
+			return
+
+	if player.call("_enter_active_ragdoll", Vector3(3.0, 2.0, -4.0)) != true:
+		_fail("The player could not enter the full active-ragdoll state.")
+		return
+	for _frame in range(45):
+		await physics_frame
+	if ragdoll_system.call("is_simulating") != true:
+		_fail("PhysicalBoneSimulator3D did not enter physics simulation.")
+		return
+	var ragdoll_pelvis := ragdoll_system.call("get_pelvis") as PhysicalBone3D
+	if ragdoll_pelvis == null or not ragdoll_pelvis.is_simulating_physics():
+		_fail("Pelvis physical body is not participating in the ragdoll simulation.")
+		return
+
+	player.call("_recover_from_active_ragdoll")
+	for _frame in range(4):
+		await physics_frame
+	if ragdoll_system.call("is_simulating") == true:
+		_fail("PhysicalBoneSimulator3D did not stop during get-up recovery.")
+		return
+	if player.get("_is_active_ragdoll") == true:
+		_fail("The controller remained locked in ragdoll mode after recovery.")
+		return
+	if tree.active != true:
+		_fail("AnimationTree did not reactivate after ragdoll recovery.")
+		return
+	var player_collision := player.get_node("CollisionShape3D") as CollisionShape3D
+	if player_collision.disabled:
+		_fail("CharacterBody collision was not restored after ragdoll recovery.")
+		return
+
 	if player.find_children("*", "AudioStreamPlayer", true, false).size() > 0:
 		_fail("The advanced player contains an AudioStreamPlayer.")
 		return
 
-	print("PASS: UAL1/UAL2 rig, root motion, wall collision, variable jump arc, gravity-driven slope and silent player.")
+	print("PASS: root motion, wall collision, variable jump, dynamic slope, 20-bone ragdoll, get-up recovery and silent player.")
 	quit(0)
 
 
