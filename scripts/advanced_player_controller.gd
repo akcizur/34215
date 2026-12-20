@@ -284,7 +284,6 @@ func _build_root_motion_animation_tree() -> void:
 				continue
 			var transition := AnimationNodeStateMachineTransition.new()
 			transition.switch_mode = AnimationNodeStateMachineTransition.SWITCH_MODE_IMMEDIATE
-			transition.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_ENABLED
 			transition.xfade_time = action_crossfade
 			machine.add_transition(from_state, to_state, transition)
 
@@ -339,10 +338,13 @@ func _on_ual_state_finished(state_name: StringName) -> void:
 			_travel_ual(&"locomotion")
 		&"slide_start":
 			if _slide_requested_exit:
+				_active_ual_action = &"slide_exit"
 				_travel_ual(&"slide_exit")
 			else:
+				_active_ual_action = &"slide_loop"
 				_travel_ual(&"slide_loop")
 		&"slide_loop":
+			_active_ual_action = &"slide_exit"
 			_travel_ual(&"slide_exit")
 		&"slide_exit", &"roll", &"climb", &"attack_light", &"attack_heavy", &"attack_b", &"attack_c", &"dash", &"hit":
 			_active_ual_action = &""
@@ -516,7 +518,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	if was_on_floor and not is_on_floor() and is_on_wall():
+	if was_on_floor and is_on_wall() and move_direction.length_squared() > 0.01:
 		_attempt_step_up(move_direction, delta)
 	if not was_on_floor and is_on_floor() and pre_fall_speed > 1.0:
 		_landing_timer = 0.18
