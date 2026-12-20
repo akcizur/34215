@@ -40,6 +40,10 @@ func _run_smoke_test() -> void:
 		_fail("Audio nodes are not allowed in this audio-free project.")
 		return
 
+	if not player.has_method("is_using_root_motion"):
+		_fail("Player controller script failed to load; is_using_root_motion() is missing.")
+		return
+
 	if ResourceLoader.exists(UAL1_MODEL_PATH) and ResourceLoader.exists(UAL2_LIBRARY_PATH):
 		if player.call("is_using_root_motion") != true:
 			_fail("UAL assets exist, but the advanced controller did not activate root motion.")
