@@ -46,7 +46,7 @@ func _run() -> void:
 		quit(0)
 		return
 
-	if not bool(player.call("is_using_root_motion")):
+	if player.call("is_using_root_motion") != true:
 		_fail("UAL assets exist, but the advanced player did not activate root motion.")
 		return
 
@@ -68,6 +68,7 @@ func _run() -> void:
 	var skeleton := skeletons[0] as Skeleton3D
 	if skeleton.get_bone_count() != 65 or skeleton.find_bone("root") < 0:
 		_fail("UAL1 does not expose the expected 65-bone root-motion skeleton.")
+		return
 
 	var states: Dictionary = player.get("_ual_states")
 	for required_state in [
