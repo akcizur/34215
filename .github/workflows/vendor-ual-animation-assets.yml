@@ -1,0 +1,201 @@
+name: Vendor Quaternius root-motion animation libraries
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/vendor-ual-animation-assets.yml"
+      - "tools/import_universal_animation_library.ps1"
+      - "scripts/advanced_player_controller.gd"
+      - "scenes/player/player.tscn"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor-cc0-animation-assets:
+    name: Download, verify and commit UAL root-motion GLBs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+
+      - name: Install Godot 4.7.2
+        uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # setup-godot v2.4.3
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Download the official free CC0 Standard packs and extract the root-motion GLBs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          import struct
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          PACKS = [
+              {
+                  "slug": "universal-animation-library",
+                  "upload_id": 17958403,
+                  "member_suffix": "Unreal-Godot/UAL1_Standard_RM.glb",
+                  "destination": Path("assets/characters/ual1_standard_rm.glb"),
+                  "size": 7_620_504,
+                  "sha256": "be684571ed655a1b892c2c07e6e2aeca053b606c442d34004adaf1d944090d01",
+                  "required": {"Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Jump_Start", "Jump_Loop", "Jump_Land", "Roll"},
+              },
+              {
+                  "slug": "universal-animation-library-2",
+                  "upload_id": 17958478,
+                  "member_suffix": "Unreal-Godot/UAL2_Standard_RM.glb",
+                  "destination": Path("assets/animation_library/ual2_standard_rm.glb"),
+                  "size": 8_095_936,
+                  "sha256": "814eee878f82934992d3ea746c539df25e981487109c591f5efbb8dd03286f99",
+                  "required": {"ClimbUp_1m", "Slide_Start", "Slide_Loop", "Slide_Exit", "Melee_Hook", "Sword_Heavy_Combo", "Sword_Regular_B", "Sword_Regular_C", "Sword_Dash", "Hit_Knockback", "LayToIdle"},
+              },
+          ]
+
+          def fetch_itch_zip(slug: str, upload_id: int) -> bytes:
+              endpoint = (
+                  f"https://quaternius.itch.io/{slug}/file/{upload_id}"
+                  "?source=game_download&as_props=1"
+              )
+              request = urllib.request.Request(
+                  endpoint,
+                  data=b"",
+                  method="POST",
+                  headers={
+                      "User-Agent": "Mozilla/5.0 (compatible; 34215-game-asset-vendor/1.0)",
+                      "Accept": "application/json",
+                  },
+              )
+              with urllib.request.urlopen(request, timeout=90) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
+              signed_url = payload.get("url") or payload.get("download_url")
+              if not signed_url:
+                  raise RuntimeError(f"itch.io did not return a download URL for {slug}: {payload}")
+              download = urllib.request.Request(
+                  signed_url,
+                  headers={"User-Agent": "Mozilla/5.0 (compatible; 34215-game-asset-vendor/1.0)"},
+              )
+              with urllib.request.urlopen(download, timeout=180) as response:
+                  return response.read()
+
+          def parse_glb(data: bytes, label: str) -> dict:
+              if len(data) < 20:
+                  raise RuntimeError(f"{label} is too short.")
+              magic, version, declared_size = struct.unpack_from("<4sII", data, 0)
+              if magic != b"glTF" or version != 2 or declared_size != len(data):
+                  raise RuntimeError(f"{label} is not a valid GLB 2.0 container.")
+              offset = 12
+              json_chunk = None
+              while offset + 8 <= len(data):
+                  chunk_length, chunk_type = struct.unpack_from("<I4s", data, offset)
+                  offset += 8
+                  chunk = data[offset:offset + chunk_length]
+                  if len(chunk) != chunk_length:
+                      raise RuntimeError(f"{label} contains a truncated chunk.")
+                  offset += chunk_length
+                  if chunk_type == b"JSON":
+                      json_chunk = json.loads(chunk.decode("utf-8").rstrip("\\x00 "))
+                      break
+              if json_chunk is None:
+                  raise RuntimeError(f"{label} has no JSON chunk.")
+              return json_chunk
+
+          extracted = []
+          for pack in PACKS:
+              archive_bytes = fetch_itch_zip(pack["slug"], pack["upload_id"])
+              with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+                  candidates = [
+                      name for name in archive.namelist()
+                      if name.endswith(pack["member_suffix"])
+                  ]
+                  if len(candidates) != 1:
+                      raise RuntimeError(
+                          f"Expected one {pack['member_suffix']} in {pack['slug']}, got {candidates}"
+                      )
+                  glb = archive.read(candidates[0])
+                  digest = hashlib.sha256(glb).hexdigest()
+                  if len(glb) != pack["size"] or digest != pack["sha256"]:
+                      raise RuntimeError(
+                          f"Unexpected {pack['slug']} asset: {len(glb)} bytes, SHA-256 {digest}"
+                      )
+                  gltf = parse_glb(glb, pack["member_suffix"])
+                  animations = {animation.get("name") for animation in gltf.get("animations", [])}
+                  missing = pack["required"] - animations
+                  if missing:
+                      raise RuntimeError(f"{pack['slug']} is missing animations: {sorted(missing)}")
+                  if not gltf.get("skins") or len(gltf["skins"][0].get("joints", [])) != 65:
+                      raise RuntimeError(f"{pack['slug']} does not contain the expected 65-bone humanoid rig.")
+                  pack["destination"].parent.mkdir(parents=True, exist_ok=True)
+                  pack["destination"].write_bytes(glb)
+                  extracted.append((pack, gltf))
+                  print(f"Verified {pack['destination']}: {len(glb)} bytes, SHA-256 {digest}")
+
+                  license_candidates = [
+                      name for name in archive.namelist()
+                      if name.endswith("License.txt")
+                  ]
+                  if license_candidates and pack["slug"].endswith("-2"):
+                      Path("assets/animation_library/CC0-1.0.txt").write_bytes(
+                          archive.read(license_candidates[0])
+                      )
+
+          first_json = extracted[0][1]
+          second_json = extracted[1][1]
+          first_skin = first_json["skins"][0]
+          second_skin = second_json["skins"][0]
+          first_bones = [first_json["nodes"][index].get("name") for index in first_skin["joints"]]
+          second_bones = [second_json["nodes"][index].get("name") for index in second_skin["joints"]]
+          if first_bones != second_bones:
+              raise RuntimeError("UAL1 and UAL2 bone order differs; animation merging would be unsafe.")
+
+          def rest_signature(gltf: dict, skin: dict) -> list:
+              return [
+                  {
+                      "name": gltf["nodes"][index].get("name"),
+                      "translation": gltf["nodes"][index].get("translation"),
+                      "rotation": gltf["nodes"][index].get("rotation"),
+                      "scale": gltf["nodes"][index].get("scale"),
+                      "children": gltf["nodes"][index].get("children"),
+                  }
+                  for index in skin["joints"]
+              ]
+
+          if rest_signature(first_json, first_skin) != rest_signature(second_json, second_skin):
+              raise RuntimeError("UAL1 and UAL2 bone rest transforms differ.")
+          print("PASS: UAL1 and UAL2 share the same 65-bone order and rest transforms.")
+          PY
+
+      - name: Import the real UAL models and animation resources
+        run: godot --headless --editor --path . --import --quit
+
+      - name: Verify the physical controller, root motion and UAL animation libraries
+        run: timeout 120s godot --headless --path . --script res://tests/advanced_physics_smoke.gd
+
+      - name: Commit the CC0 character and animation library into the game project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/characters/ual1_standard_rm.glb \
+            assets/animation_library/ual2_standard_rm.glb \
+            assets/animation_library/CC0-1.0.txt
+          if git diff --cached --quiet; then
+            echo "The verified UAL assets are already present."
+            exit 0
+          fi
+          git commit -m "Add CC0 root-motion humanoid and UAL2 actions"
+          git push
